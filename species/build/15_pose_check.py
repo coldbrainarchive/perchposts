@@ -7,6 +7,7 @@ import anthropic
 from PIL import Image
 
 PHOTOS = json.load(open(sys.argv[1])); OUT = sys.argv[2]
+MODEL = sys.argv[3] if len(sys.argv) > 3 else "claude-opus-5-5"; PX = int(sys.argv[4]) if len(sys.argv) > 4 else 800
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["facing", "view", "head_box", "whole_bird", "other_birds", "notes"],
   "properties": {
     "facing": {"type": "string", "enum": ["left", "right", "toward_camera", "away"]},
@@ -24,13 +25,14 @@ notes: one short sentence about anything that would make a poor side-view sticke
 client = anthropic.Anthropic()
 def ask(item):
     key, path = item
-    im = Image.open(path).convert("RGB"); im.thumbnail((800, 800)); b = io.BytesIO(); im.save(b, "JPEG", quality=88)
-    r = client.beta.messages.create(model="claude-opus-5-5", max_tokens=2000, system=SYSTEM, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+    im = Image.open(path).convert("RGB"); im.thumbnail((PX, PX)); b = io.BytesIO(); im.save(b, "JPEG", quality=88)
+    kw = dict(model=MODEL, max_tokens=2000, system=SYSTEM, output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
         messages=[{"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}},
                                                {"type": "text", "text": "Check this photo."}]}])
+    # Haiku has no server-side fallback; the Opus/Sonnet calls keep it
+    r = client.messages.create(**kw) if "haiku" in MODEL else client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kw)
     if r.stop_reason == "refusal": return key, {"error": "refusal"}
-    return key, json.loads(next(x.text for x in r.content if x.type == "text"))
+    out = json.loads(next(x.text for x in r.content if x.type == "text")); out["_tok"] = [r.usage.input_tokens, r.usage.output_tokens]; return key, out
 with ThreadPoolExecutor(4) as ex: res = dict(ex.map(ask, PHOTOS.items()))
 json.dump(res, open(OUT, "w"), indent=1)
 for k, v in res.items(): print(k, "|", v.get("facing"), v.get("view"), v.get("head_box"), "|", v.get("notes", "")[:90])
