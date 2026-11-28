@@ -14,7 +14,7 @@ SP = {s["sci"]: s for s in json.load(open("species/out/species.json"))}
 # free licences we accept: CC0 / public domain / CC BY / CC BY-SA, and GFDL (credit links to the licence text)
 FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl)", re.I)
 MAPLIKE = re.compile(r"iucn|\brange\b|\bmap\b|distribution|verbreitung|carte|mapa|\.svg$", re.I)
-ACTION = re.compile(r"flea|louse|\blice\b|\bmites?\b|\bticks?\b|parasite|slide image|specimen|skull|skelet|museum|\beggs?\b|stamp|drawing|illustration|beats|eating|\beats\b|prey|kill|catch|attack|duckling|carcass|dead\b|with (a )?fish|swallowing|fighting", re.I)
+ACTION = re.compile(r"\bfleas?\b|\blouse\b|\blice\b|\bmites?\b|\bticks?\b|parasite|slide image|specimen|\bskull|skeleton|\bmuseum\b|\beggs?\b|\bstamps?\b|\bdrawing|\billustration|\bbeats\b|\beating\b|\beats\b|\bprey\b|\bkill(s|ed|ing)?\b|\bcatch(es|ing)?\b|\battack|duckling|\bcarcass|\bdead\b|with (a )?fish|swallowing|fighting", re.I)  # whole words only (Killdeer, Osprey, Gnatcatcher are fine)
 FEM = re.compile(r"\bfemales?\b|femelle|weibchen|hembra|♀|\bhen\b", re.I)
 GENERIC = {"common", "great", "greater", "lesser", "little", "northern", "southern", "eastern", "western", "american", "african",
            "european", "asian", "black", "white", "red", "blue", "green", "brown", "grey", "gray", "yellow", "small", "large", "bird"}
@@ -62,7 +62,10 @@ def mentions(sci, f):
     return any(w in fl for w in words)
 
 def ok(sci, f, is_lead=False):
-    if MAPLIKE.search(f) or f in shared or ACTION.search(f): return False
+    # the bird's own name is taken out first, so "Worm-eating Warbler" or "Killdeer" never counts as an action word
+    nm = SP.get(sci, {}).get("name", "")
+    bare = re.sub(re.escape(nm).replace("\\ ", "[ _-]?").replace("\\-", "[ _-]?"), " ", f.replace("_", " "), flags=re.I) if nm else f
+    if MAPLIKE.search(f) or f in shared or ACTION.search(bare): return False
     return is_lead or mentions(sci, f)
 
 # candidate order per bird: main = the article's photo, then the earlier pick and its alternates; female = earlier pick + alternates
@@ -97,11 +100,16 @@ changed = collections.Counter()
 for sci, o in order.items():
     r = R[sci]; picked = {}
     for k in ("main", "female"):
-        trusted = {o["lead"]} | ({o["p18"]} if k == "main" and not o["lead"] else set())
+        trusted = {o["lead"]} | ({o["p18"]} if k == "main" else set())   # article photo + the earlier Wikipedia/Wikidata pick
         f = next((f for f in o[k] if usable(f) and ok(sci, f, f in trusted) and f != picked.get("main")), None)
         picked[k] = f; old = r.get(k)
         alts = [x for x in o[k] if x != f][:4]
-        if old and f == old["file"]: old["alts"] = alts; continue
+        if old and f == old["file"]:
+            old["alts"] = alts
+            if old.get("flag"):                               # flagged before backups existed: let part 2 try the backups now
+                old.pop("flag"); old.pop("colours", None)
+                if sci in C and k in C[sci]: del C[sci][k]
+            continue
         if not f:
             if old: changed[k + " removed"] += 1
             r[k] = None
