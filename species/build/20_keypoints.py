@@ -64,13 +64,13 @@ def transform(k, g, it):
     c = np.array([xs.mean(), ys.mean()]); d = np.hypot(*(np.array([hx, hy]) - c))
     if d < 5: return None
     k_ = REACH / d
-    return lambda x, y: (((w - x * w) if not right else x * w) - hx) * k_ + HEAD[0], (y * h - hy) * k_ + HEAD[1]
+    return lambda x, y: ((((w - x * w) if not right else x * w) - hx) * k_ + HEAD[0], (y * h - hy) * k_ + HEAD[1])
 out = {}
 for g, r in SH.items():
     acc = {p: [] for p in PTS}
     for k in r["used"]:
         if k not in pts: continue
-        f = transform(k, *BYK[k][::-1][::-1]) if False else transform(k, BYK[k][0], BYK[k][1])
+        f = transform(k, BYK[k][0], BYK[k][1])
         if not f: continue
         for p in PTS:
             q = pts[k][p]
