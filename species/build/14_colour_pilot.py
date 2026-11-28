@@ -120,6 +120,8 @@ def ask(model, j):
     txt = next((b.text for b in resp.content if b.type == "text"), "")
     try: out = json.loads(txt)
     except Exception: return {"error": "bad json", "raw": txt[:300]}
+    # a neck ring is only kept when the article itself mentions a ring / collar / neck band
+    if not re.search(r"neck[- ]?ring|ring[- ]?neck|\bcollar|neck[- ]?band|ringed neck|ring (round|around) the neck", j["text"], re.I): out["marks"] = [m for m in out["marks"] if m["mark"] != "ring"]
     u = resp.usage
     out["_usage"] = {"in": u.input_tokens, "out": u.output_tokens, "secs": round(time.time() - t0, 1), "model": resp.model}
     return out
