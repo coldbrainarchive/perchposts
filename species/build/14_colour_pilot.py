@@ -10,7 +10,9 @@ from PIL import Image
 UA = {"User-Agent": "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird species database, one request at a time)"}
 OUT = "species/raw/pilot"; os.makedirs(OUT + "/img", exist_ok=True)
 NAMES = json.loads(sys.argv[1])          # [[name, sci], ...] from the stress-test page
-MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]
+MODELS = json.loads(sys.argv[2]) if len(sys.argv) > 2 else ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]
+TAG = sys.argv[3] if len(sys.argv) > 3 else ""
+EXAMPLES = sys.argv[4] if len(sys.argv) > 4 else ""
 R = json.load(open("species/raw/hero/results.json")); C = json.load(open("species/raw/hero/colours.json"))
 SP = {s["sci"]: s for s in json.load(open("species/out/species.json"))}
 
@@ -36,19 +38,25 @@ Give the colour of each body part as it looks in THIS photo, as a hex colour:
 crown (top of head), face (around the eye), throat, neck (side/back of neck), back (mantle), breast, belly (and flanks),
 wing (folded wing / main wing colour), cov (wing coverts if different from the wing, else the wing colour), prim (primary flight
 feathers, the wing tips), tail, beak (main bill colour), legs (legs and feet; if hidden, the usual colour for this species), eye (iris).
-Use realistic, slightly muted colours like a field-guide painting, not blown-out highlights or deep shadows. Stay close to the
-measured colours where a part clearly matches one of them.
+Paint the species as a field guide shows a typical adult: its characteristic colours, not the lighting of this one photo.
+Use the photo to see this species' real plumage, but if the pose, light, shadow, wet feathers or a display hides or distorts a
+part (for example a turkey displaying head-on, a bird in deep shade, a back-lit bird), give that part's colour as the species
+normally looks. Clean, clear colours like a field-guide painting, never muddy or grey from shadow. The measured colours are a
+guide to the overall palette only.
 
 Markings: list only clear, distinctive markings from this list, each with its colour: stripe (eye stripe), mask (dark face mask),
 chinstrap, cheek (cheek patch), ear (ear patch), brow (eyebrow stripe), bib (throat bib), ring (neck ring/collar), gorget
 (iridescent throat), crest, speculum (coloured wing patch, ducks), wingbar, barring (fine bars), streaks, scallop (scaled pattern),
 checker, rumpband, primaries (dark wing tips), blackflight (black flight feathers), eyeskin (bare skin round the eye), beaktip
 (different-coloured bill tip), lowerbill (different-coloured lower bill), vent (coloured undertail), gullspot (red bill spot),
-hackles (shaggy neck feathers), disk (owl facial disk), plumes (long display plumes). Fewer is better than wrong.
+hackles (shaggy neck feathers), disk (owl facial disk), plumes (long display plumes). Only list a marking a field guide would point out for this
+species; a colour boundary is not a marking. "ring" means a distinct contrasting collar (like a male Mallard's white neck ring),
+never just where two colours meet. Fewer is better than wrong.
 
 photo_sex: which sex the photo shows, from plumage and the photo's caption/file name. sexes_alike: do adult males and females of
 this species look alike (alike), clearly differently coloured or patterned (different), or you can't tell (unclear). Base it on
 the article text and what you know; sexes_evidence: one short sentence. notes: anything the artist should know, one sentence."""
+if EXAMPLES: SYSTEM += "\n\nExamples of finished colour sheets for other species, in the style wanted (field-guide colours, few markings):\n" + EXAMPLES
 
 def article(title):
     url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, "prop": "extracts",
@@ -56,7 +64,7 @@ def article(title):
     try: t = (json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40))["query"]["pages"][0].get("extract") or "")
     except Exception: return ""
     m = re.search(r"\n=+ ?(Description|Appearance|Identification)[^\n]*=+\n(.{0,3500})", t, re.S)
-    return (t[:800] + "\n...\n" + (m.group(2) if m else t[800:3300])).strip()
+    return (t[:500] + "\n...\n" + (m.group(2)[:1800] if m else t[500:1500])).strip()
 
 def photo(f, w):
     n = f.replace(" ", "_"); h = hashlib.md5(n.encode()).hexdigest(); q = urllib.parse.quote(n)
@@ -95,7 +103,7 @@ def ask(model, j):
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}},
                {"type": "text", "text": f"Species: {j['name']} ({j['sci']})\nPhoto file name: {j['file']}\nMeasured colours of the bird in this photo: {meas}\n\nFrom the Wikipedia article:\n{j['text']}"}]
     kw = dict(model=model, max_tokens=4000, system=SYSTEM, messages=[{"role": "user", "content": content}],
-              output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}})
+              output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}})
     t0 = time.time()
     for t in range(4):
         try:
@@ -119,6 +127,6 @@ def ask(model, j):
 for model in MODELS:
     with ThreadPoolExecutor(4) as ex: res = list(ex.map(lambda j: ask(model, j), jobs))
     out = [{**{k: j[k] for k in ("name", "sci", "k", "img", "file", "measured")}, "sheet": r} for j, r in zip(jobs, res)]
-    json.dump(out, open(f"{OUT}/{model}.json", "w"), indent=1)
+    json.dump(out, open(f"{OUT}/{model}{TAG}.json", "w"), indent=1)
     ok = [r for r in res if "error" not in r]; ti = sum(r["_usage"]["in"] for r in ok); to = sum(r["_usage"]["out"] for r in ok)
     print(model, "|", len(ok), "/", len(res), "ok |", ti, "in /", to, "out tokens |", [r["error"] for r in res if "error" in r][:3], flush=True)
