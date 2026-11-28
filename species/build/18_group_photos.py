@@ -41,7 +41,6 @@ if not man:
 print(len(man), "candidate photos in", len({v['group'] for v in man.values()}), "groups", flush=True)
 
 # ── B. downloads (wait for the colour job so the two don't trip Wikimedia's limit together) ──
-while subprocess.run(["pgrep", "-f", "10_hero_colours.py"], capture_output=True).stdout: print("waiting for the colour job", time.strftime("%H:%M"), flush=True); time.sleep(300)
 def url_for(f, w, thumb=True):
     n = f.replace(" ", "_"); h = hashlib.md5(n.encode()).hexdigest(); q = urllib.parse.quote(n)
     if thumb and (w is None or w > 500): return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{q}/500px-{q}" + (".jpg" if n.lower().endswith((".tif", ".tiff")) else "")
@@ -57,20 +56,6 @@ def fetch(url):
             time.sleep(4 * (t + 1))
         except Exception: time.sleep(4 * (t + 1))
     return None
-done = 0
-for key, v in man.items():
-    if os.path.exists(v["path"]) or v.get("failed"): continue
-    os.makedirs(os.path.dirname(v["path"]), exist_ok=True)
-    data = fetch(url_for(v["file"], v["w"])) or fetch(url_for(v["file"], v["w"], thumb=False))   # small originals have no 500px thumb
-    if data:
-        try:
-            im = Image.open(io.BytesIO(data)).convert("RGB"); im.thumbnail((500, 500)); im.save(v["path"], "JPEG", quality=86)
-        except Exception: v["failed"] = "not an image"
-    else: v["failed"] = "download"
-    done += 1; time.sleep(1.0)
-    if done % 100 == 0: json.dump(man, open(MAN, "w")); print(done, "downloaded", time.strftime("%H:%M"), flush=True)
-json.dump(man, open(MAN, "w")); print("downloads done", flush=True)
-
 # ── C. pose check with Haiku through the Batch API ──
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["facing", "view", "pose", "whole_bird", "other_birds", "head_box"],
   "properties": {"facing": {"type": "string", "enum": ["left", "right", "toward_camera", "away"]},
@@ -92,6 +77,48 @@ def req(k):
     return Request(custom_id=k, params=MessageCreateParamsNonStreaming(model="claude-haiku-5-5", max_tokens=1500, system=SYSTEM,
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
         messages=[{"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}}, {"type": "text", "text": "Check this photo."}]}]))
+from concurrent.futures import ThreadPoolExecutor
+plock = __import__("threading").Lock()
+def check_now(k):
+    b64 = base64.b64encode(open(man[k]["path"], "rb").read()).decode()
+    for t in range(5):
+        try:
+            m = client.messages.create(model="claude-haiku-5-5", max_tokens=1500, system=SYSTEM, output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+                messages=[{"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}}, {"type": "text", "text": "Check this photo."}]}])
+            res = json.loads(next(x.text for x in m.content if x.type == "text")); res["_tok"] = [m.usage.input_tokens, m.usage.output_tokens]
+            with plock: pose[k] = res
+            return
+        except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError): time.sleep(5 * (t + 1))
+        except Exception as e: print("check failed", k, e, flush=True); return
+pool = ThreadPoolExecutor(4)
+for k, v in man.items():
+    if os.path.exists(v["path"]) and k not in pose: pool.submit(check_now, k)   # photos already on disk from an earlier run
+done = 0; dlock = __import__("threading").Lock()
+def get_one(key):
+    global done
+    v = man[key]; os.makedirs(os.path.dirname(v["path"]), exist_ok=True)
+    data = fetch(url_for(v["file"], v["w"])) or fetch(url_for(v["file"], v["w"], thumb=False))   # small originals have no 500px thumb
+    if data:
+        try:
+            im = Image.open(io.BytesIO(data)).convert("RGB"); im.thumbnail((500, 500)); im.save(v["path"], "JPEG", quality=86); pool.submit(check_now, key)
+        except Exception: v["failed"] = "not an image"
+    else: v["failed"] = "download"
+    time.sleep(1.0)
+    with dlock:
+        done += 1
+        if done % 100 == 0:
+            json.dump(man, open(MAN, "w"))
+            with plock: json.dump(pose, open(POSE, "w")); n = len(pose)
+            print(done, "downloaded,", n, "checked", time.strftime("%H:%M"), flush=True)
+with ThreadPoolExecutor(3) as dl:   # three downloads at a time
+    list(dl.map(get_one, [k for k, v in man.items() if not os.path.exists(v["path"]) and not v.get("failed")]))
+json.dump(man, open(MAN, "w")); print("downloads done; finishing the checks", flush=True)
+pool.shutdown(wait=True); json.dump(pose, open(POSE, "w"))
+tin = sum(p.get("_tok", [0, 0])[0] for p in pose.values()); tout = sum(p.get("_tok", [0, 0])[1] for p in pose.values())
+print("checked", len(pose), f"| tokens {tin} in / {tout} out ~${(tin * .10 + tout * .50) / 1e6:.2f}", flush=True)
+# anything still unchecked goes through one batch (fallback)
+todo = [k for k, v in man.items() if os.path.exists(v["path"]) and k not in pose]
+
 CH = 1500   # ~75 MB per batch, well under the 256 MB limit
 for i in range(0, len(todo), CH):
     part = todo[i:i + CH]; b = client.messages.batches.create(requests=[req(k) for k in part]); print("batch", b.id, len(part), "photos", flush=True)
