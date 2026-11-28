@@ -27,7 +27,7 @@ put("Herons & egrets", "Ardeidae", "Eurypygidae"); put("Pelicans", "Pelecanidae"
 put("Vultures", "Cathartidae"); put("Hawks & eagles", "Accipitridae", "Pandionidae"); put("Falcons", "Falconidae")
 put("Owls", "Strigidae", "Tytonidae"); put("Mousebirds", "Coliidae"); put("Trogons", "Trogonidae")
 put("Hoopoes", "Upupidae", "Phoeniculidae"); put("Hornbills", "Bucerotidae")
-put("Kingfishers", "Alcedinidae", "Todidae"); put("Rollers & motmots", "Coraciidae", "Brachypteraciidae", "Momotidae", "Leptosomidae")
+put("Kingfishers", "Alcedinidae", "Todidae"); put("Rollers & motmots", "Coraciidae", "Momotidae", "Leptosomidae"); put("Ground-rollers", "Brachypteraciidae")
 put("Bee-eaters", "Meropidae"); put("Puffbirds & jacamars", "Bucconidae", "Galbulidae")
 put("Barbets", "Lybiidae", "Megalaimidae", "Capitonidae", "Semnornithidae", "Indicatoridae"); put("Toucans", "Ramphastidae")
 put("Woodpeckers", "Picidae"); put("Cockatoos", "Cacatuidae"); put("Parrots", "Psittaculidae", "Psittacidae", "Strigopidae")
@@ -69,6 +69,9 @@ GENUS = {   # mixed families split by genus
     "Grouse": "Tetrao Lyrurus Bonasa Tetrastes Lagopus Dendragapus Falcipennis Centrocercus Tympanuchus Canachites",
     "Pheasants & junglefowl": "Phasianus Chrysolophus Syrmaticus Lophura Crossoptilon Catreus Lophophorus Tragopan Pucrasia Ithaginis Polyplectron Argusianus Rheinardia Gallus",
     "Vultures": "Gyps Aegypius Torgos Trigonoceps Necrosyrtes Neophron Gypohierax Sarcogyps Gypaetus",
+    # long-legged members split out of mixed groups (run 1 review: their leg lengths differ a lot from the rest)
+    "Ground cuckoos & coucals": "Geococcyx Morococcyx Neomorphus Dromococcyx Centropus Carpococcyx Coua",
+    "Caracaras": "Caracara Phalcoboenus Milvago Daptrius Ibycter Herpetotheres",
 }
 BYGENUS = {g: grp for grp, gs in GENUS.items() for g in gs.split()}
 
@@ -76,7 +79,7 @@ SP = json.load(open("species/out/species.json"))
 out, missing = {}, collections.Counter()
 for s in SP:
     genus = s["sci"].split()[0]; grp = G.get(s["family"])
-    if s["family"] in ("Anatidae", "Laridae", "Phasianidae", "Accipitridae") and genus in BYGENUS: grp = BYGENUS[genus]
+    if s["family"] in ("Anatidae", "Laridae", "Phasianidae", "Accipitridae", "Cuculidae", "Falconidae") and genus in BYGENUS: grp = BYGENUS[genus]
     elif s["family"] == "Phasianidae": grp = "Partridges & quail"   # the rest of the pheasant family: partridges, francolins, quail, snowcocks
     if not grp: missing[s["family"]] += 1; continue
     out[s["sci"]] = grp
