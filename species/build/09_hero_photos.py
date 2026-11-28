@@ -13,7 +13,7 @@ import json, os, re, sys, time, subprocess, urllib.request, urllib.parse, urllib
 import numpy as np
 from PIL import Image, ImageFilter
 
-UA = {"User-Agent": "species-db-build/1.0 (bird species database; one request at a time)"}
+UA = {"User-Agent": "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird species database, one request at a time)"}
 DIR = "species/raw/hero"; os.makedirs(DIR, exist_ok=True); OUT = f"{DIR}/results.json"
 done = json.load(open(OUT)) if os.path.exists(OUT) else {}
 SP = json.load(open("species/out/species.json"))
@@ -173,13 +173,12 @@ for b in range(0, len(todo), 40):
     meta = info(list(dict.fromkeys(f for _, _, m, fc in batch for f in m[:3] + fc[:3])))
     for s, rec, main_c, fem_c in batch:
         name = s["name"]
-        rec["main"] = take(name, "main", main_c, meta) if main_c else None
-        rec["female"] = take(name, "female", fem_c, meta) if fem_c else None
-        for k in ("main", "female"):
-            if rec[k]: rec[k]["colours"] = colours(f"{DIR}/{slug(name)}.{k}.jpg"); rec[k].pop("url", None)   # the site builds the link from the file name + width
-            for ext in (".jpg", ".mask.png", ".labels.png"):   # preview no longer needed
-                fp = f"{DIR}/{slug(name)}.{k}{ext}"
-                if os.path.exists(fp): os.remove(fp)
+        # part 1 (this script): choose without downloading: first free-licence candidate, the next ones kept as alternates
+        # for part 2 (10_hero_colours.py), which downloads small previews, checks for two birds and samples colours
+        for k, cands in (("main", main_c), ("female", fem_c)):
+            ok = [f for f in cands if f in meta and meta[f]["url"] and FREE.match(meta[f]["license"] or "")]
+            rec[k] = dict(meta[ok[0]], file=ok[0]) if ok else None
+            if rec[k]: rec[k].pop("url", None); rec[k]["alts"] = cands[cands.index(ok[0]) + 1:][:4]
         done[s["sci"]] = rec; n += 1
     json.dump(done, open(OUT, "w"))
     got = sum(1 for r in done.values() if r["main"]); fem = sum(1 for r in done.values() if r["female"])
