@@ -9,8 +9,8 @@ from PIL import Image, ImageFilter
 UA = {"User-Agent": "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird species database, one request at a time)"}
 DIR = "species/raw/hero"; RES = f"{DIR}/results.json"; OUT = f"{DIR}/colours.json"; TMP = f"{DIR}/tmp"; os.makedirs(TMP, exist_ok=True)
 done = json.load(open(OUT)) if os.path.exists(OUT) else {}
-# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, and GFDL (credit links to the licence text)
-FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl)", re.I)
+# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, GFDL, Free Art License, Copyrighted free use (credit links to the licence)
+FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl|copyrighted free use|fal\b|free art)", re.I)
 
 def fetch(url, binary=False):
     tries, wait = 0, 2
@@ -77,7 +77,8 @@ def clean():
 def one(rec):
     # tries the chosen photo, then its alternates; first with one clear bird wins, else the chosen one is kept and flagged
     out, first = dict(rec), None
-    cands = [rec] + [{"file": f} for f in rec.get("alts", [])]
+    # the article's main photo is never swapped: just sample its colours
+    cands = [rec] if rec.get("lead") else [rec] + [{"file": f} for f in rec.get("alts", [])]
     for i, c in enumerate(cands[:3]):
         if i and "w" not in c:
             m = info([c["file"]]).get(c["file"]); time.sleep(.3)
@@ -90,7 +91,7 @@ def one(rec):
         except Exception: continue
         k = check(path); col = colours(path); clean()
         res = dict(c, area=k and round(k["area"], 3), others=k and k["others"], colours=col); res.pop("alts", None)
-        if k and k["area"] >= .015 and not k["others"]: return res
+        if rec.get("lead") or (k and k["area"] >= .015 and not k["others"]): return res
         if first is None: first = dict(res, flag="several birds or no clear bird")
     return first
 

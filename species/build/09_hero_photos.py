@@ -98,8 +98,8 @@ def info(files):
         time.sleep(.3)
     return out
 
-# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, and GFDL (credit links to the licence text)
-FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl)", re.I)
+# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, GFDL, Free Art License, Copyrighted free use (credit links to the licence)
+FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl|copyrighted free use|fal\b|free art)", re.I)
 def check(path):
     # Vision: biggest subject's share of the photo, and whether a second subject is nearly as big
     o = subprocess.run(["species/bin/birdmask", DIR, path], capture_output=True, text=True).stdout.strip()

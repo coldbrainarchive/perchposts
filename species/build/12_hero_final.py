@@ -4,7 +4,7 @@
 # Writes species/out/hero.json {sci: {wiki_url, main: {...}, female: {...}, female_is_main}} and
 # species/out/hero_skipped.json + species/out/hero_skipped.txt (most-seen species first, so a big species stands out).
 # Usage: 12_hero_final.py [results file]   (default species/raw/hero/results.json)
-import json, os, sys
+import json, os, sys, html
 RES = sys.argv[1] if len(sys.argv) > 1 else "species/raw/hero/results.json"
 R = json.load(open(RES)); C = json.load(open("species/raw/hero/colours.json")) if os.path.exists("species/raw/hero/colours.json") else {}
 SP = {s["sci"]: s for s in json.load(open("species/out/species.json"))}
@@ -14,11 +14,15 @@ def final(sci, k):
     r = R.get(sci, {}).get(k)
     if not r: return None, "no photo"
     c = C.get(sci, {}).get(k)
+    if c and c.get("file") and c["file"] != r["file"] and (r.get("lead") or c["file"] not in r.get("alts", [])): c = None   # colours of an older pick
     if c and not c.get("failed"): r = c                     # colour pass result (may be a swapped-in alternate)
     elif c and c.get("failed"): return None, "photo could not be downloaded"
-    if r.get("flag"): return None, "no clear single bird in any candidate photo"
+    lead = R.get(sci, {}).get(k, {}).get("lead") and r.get("file") == R[sci][k]["file"]
+    if r.get("flag") and not lead: return None, "no clear single bird in any candidate photo"   # the article's photo is never dropped
     if not r.get("colours"): return None, "not coloured yet"
-    return {x: r.get(x) for x in KEEP}, None
+    out = {x: r.get(x) for x in KEEP}
+    if out.get("author"): out["author"] = html.unescape(out["author"])   # credits sometimes arrive as "&amp;"
+    return out, None
 
 out, skipped, waiting = {}, [], 0
 for sci, s in SP.items():

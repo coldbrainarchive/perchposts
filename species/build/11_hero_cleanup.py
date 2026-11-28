@@ -11,8 +11,8 @@ UA = {"User-Agent": "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird sp
 DIR = "species/raw/hero"; RES = f"{DIR}/results.json"; COL = f"{DIR}/colours.json"
 R = json.load(open(RES)); C = json.load(open(COL)) if os.path.exists(COL) else {}
 SP = {s["sci"]: s for s in json.load(open("species/out/species.json"))}
-# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, and GFDL (credit links to the licence text)
-FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl)", re.I)
+# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, GFDL, Free Art License, Copyrighted free use (credit links to the licence)
+FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl|copyrighted free use|fal\b|free art)", re.I)
 MAPLIKE = re.compile(r"iucn|\brange\b|\bmap\b|distribution|verbreitung|carte|mapa|\.svg$", re.I)
 ACTION = re.compile(r"\bfleas?\b|\blouse\b|\blice\b|\bmites?\b|\bticks?\b|parasite|slide image|specimen|\bskull|skeleton|\bmuseum\b|\beggs?\b|\bstamps?\b|\bdrawing|\billustration|\bbeats\b|\beating\b|\beats\b|\bprey\b|\bkill(s|ed|ing)?\b|\bcatch(es|ing)?\b|\battack|duckling|\bcarcass|\bdead\b|with (a )?fish|swallowing|fighting", re.I)  # whole words only (Killdeer, Osprey, Gnatcatcher are fine)
 FEM = re.compile(r"\bfemales?\b|femelle|weibchen|hembra|♀|\bhen\b", re.I)
@@ -72,7 +72,7 @@ def ok(sci, f, is_lead=False):
 order = {}
 for sci, r in R.items():
     L = lead.get(r.get("wiki") or ""); m = r.get("main"); fm = r.get("female")
-    mc = ([L] if L and not FEM.search(L) else []) + (([m["file"]] + m.get("alts", [])) if m else [])
+    mc = ([L] if L else []) + (([m["file"]] + m.get("alts", [])) if m else [])
     fc = ([fm["file"]] + fm.get("alts", [])) if fm else []
     order[sci] = {"main": list(dict.fromkeys(mc)), "female": list(dict.fromkeys(fc)), "lead": L, "p18": m and m["file"]}
 
@@ -101,11 +101,17 @@ for sci, o in order.items():
     r = R[sci]; picked = {}
     for k in ("main", "female"):
         trusted = {o["lead"]} | ({o["p18"]} if k == "main" else set())   # article photo + the earlier Wikipedia/Wikidata pick
-        f = next((f for f in o[k] if usable(f) and ok(sci, f, f in trusted) and f != picked.get("main")), None)
+        if k == "main" and o["lead"] and usable(o["lead"]): f = o["lead"]   # RULE: the article's main photo always wins, no filters
+        else: f = next((f for f in o[k] if usable(f) and ok(sci, f, f in trusted) and f != picked.get("main")), None)
         picked[k] = f; old = r.get(k)
         alts = [x for x in o[k] if x != f][:4]
+        is_lead = k == "main" and f == o["lead"]
         if old and f == old["file"]:
-            old["alts"] = alts
+            old["alts"] = alts; old["lead"] = is_lead
+            cc = C.get(sci, {}).get(k)
+            if is_lead and cc and cc.get("file") != f:      # part 2 had swapped the article photo out: put it back
+                del C[sci][k]; old.pop("flag", None)
+                if not old.get("colours"): pass
             if old.get("flag"):                               # flagged before backups existed: let part 2 try the backups now
                 old.pop("flag"); old.pop("colours", None)
                 if sci in C and k in C[sci]: del C[sci][k]
@@ -114,7 +120,7 @@ for sci, o in order.items():
             if old: changed[k + " removed"] += 1
             r[k] = None
         else:
-            r[k] = dict(meta[f], file=f, alts=alts); changed[k + " changed"] += 1
+            r[k] = dict(meta[f], file=f, alts=alts, lead=is_lead); changed[k + " changed"] += 1
         if sci in C and k in C[sci]: del C[sci][k]          # so part 2 samples the new photo
 print(dict(changed), "| shared template files:", len(shared), flush=True)
 if os.environ.get("PREVIEW_OUT"):   # write the cleaned picks somewhere else, leave the real files alone
