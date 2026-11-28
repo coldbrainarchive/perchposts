@@ -11,7 +11,8 @@ UA = {"User-Agent": "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird sp
 DIR = "species/raw/hero"; RES = f"{DIR}/results.json"; COL = f"{DIR}/colours.json"
 R = json.load(open(RES)); C = json.load(open(COL)) if os.path.exists(COL) else {}
 SP = {s["sci"]: s for s in json.load(open("species/out/species.json"))}
-FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions)", re.I)
+# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, and GFDL (credit links to the licence text)
+FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl)", re.I)
 MAPLIKE = re.compile(r"iucn|\brange\b|\bmap\b|distribution|verbreitung|carte|mapa|\.svg$", re.I)
 ACTION = re.compile(r"flea|louse|\blice\b|\bmites?\b|\bticks?\b|parasite|slide image|specimen|skull|skelet|museum|\beggs?\b|stamp|drawing|illustration|beats|eating|\beats\b|prey|kill|catch|attack|duckling|carcass|dead\b|with (a )?fish|swallowing|fighting", re.I)
 FEM = re.compile(r"\bfemales?\b|femelle|weibchen|hembra|♀|\bhen\b", re.I)
@@ -108,6 +109,8 @@ for sci, o in order.items():
             r[k] = dict(meta[f], file=f, alts=alts); changed[k + " changed"] += 1
         if sci in C and k in C[sci]: del C[sci][k]          # so part 2 samples the new photo
 print(dict(changed), "| shared template files:", len(shared), flush=True)
+if os.environ.get("PREVIEW_OUT"):   # write the cleaned picks somewhere else, leave the real files alone
+    json.dump(R, open(os.environ["PREVIEW_OUT"], "w")); raise SystemExit("preview written")
 if os.environ.get("DRY"):
     for sci in ["Menura novaehollandiae", "Buteo rufinus", "Larus marinus", "Delichon urbicum", "Campylorhynchus griseus", "Anas platyrhynchos"]:
         if sci in R: print(sci, "| main:", (R[sci].get("main") or {}).get("file"), "| female:", (R[sci].get("female") or {}).get("file"))

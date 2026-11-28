@@ -9,7 +9,8 @@ from PIL import Image, ImageFilter
 UA = {"User-Agent": "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird species database, one request at a time)"}
 DIR = "species/raw/hero"; RES = f"{DIR}/results.json"; OUT = f"{DIR}/colours.json"; TMP = f"{DIR}/tmp"; os.makedirs(TMP, exist_ok=True)
 done = json.load(open(OUT)) if os.path.exists(OUT) else {}
-FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions)", re.I)
+# free licences we accept: CC0 / public domain / CC BY / CC BY-SA, and GFDL (credit links to the licence text)
+FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?|attribution|no restrictions|gfdl)", re.I)
 
 def fetch(url, binary=False):
     tries, wait = 0, 2
