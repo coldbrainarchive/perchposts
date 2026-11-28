@@ -5,7 +5,9 @@
 #   female = an article photo whose caption or file name says female (not juvenile / nest / pair)
 #   check  = Apple Vision (species/bin/birdmask) counts the subjects; a photo with two big birds is swapped for the next one
 #   colours= k-means on the cut-out bird only (main + female)
-# One ~960px copy of each chosen photo is kept in species/raw/hero/, with author + licence for the credit line.
+# Only a small 330px preview of each chosen photo is downloaded, used for the checks and the colours, then deleted:
+# the site saves the full photo to its own storage the first time a passport shows it. Kept per bird: Wikimedia file name,
+# author + licence (credit line), Wikipedia link, colours.
 # Resumable: progress in species/raw/hero/results.json. Run from the repo root.
 import json, os, re, sys, time, subprocess, urllib.request, urllib.parse, urllib.error
 import numpy as np
@@ -87,9 +89,9 @@ def info(files):
         for pg in r.get("query", {}).get("pages", []):
             ii = (pg.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {}); u = (ii.get("url") or "").split("?")[0]
             g = lambda k: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", (md.get(k) or {}).get("value", ""))).strip()
-            if (ii.get("width") or 0) > 960 and "/wikipedia/commons/" in u:
+            if (ii.get("width") or 0) > 330 and "/wikipedia/commons/" in u:
                 a, b = u.split("/wikipedia/commons/", 1); fn = b.rsplit("/", 1)[1]
-                u = f"{a}/wikipedia/commons/thumb/{b}/960px-{fn}" + (".jpg" if fn.lower().endswith((".tif", ".tiff")) else "")
+                u = f"{a}/wikipedia/commons/thumb/{b}/330px-{fn}" + (".jpg" if fn.lower().endswith((".tif", ".tiff")) else "")
             t = norm.get(pg["title"], pg["title"])[5:]
             out[t] = {"url": u, "page": ii.get("descriptionurl"), "license": g("LicenseShortName"),
                       "license_url": g("LicenseUrl"), "author": g("Artist")[:200], "w": ii.get("width"), "h": ii.get("height")}
@@ -174,7 +176,10 @@ for b in range(0, len(todo), 40):
         rec["main"] = take(name, "main", main_c, meta) if main_c else None
         rec["female"] = take(name, "female", fem_c, meta) if fem_c else None
         for k in ("main", "female"):
-            if rec[k]: rec[k]["colours"] = colours(f"{DIR}/{slug(name)}.{k}.jpg")
+            if rec[k]: rec[k]["colours"] = colours(f"{DIR}/{slug(name)}.{k}.jpg"); rec[k].pop("url", None)   # the site builds the link from the file name + width
+            for ext in (".jpg", ".mask.png", ".labels.png"):   # preview no longer needed
+                fp = f"{DIR}/{slug(name)}.{k}{ext}"
+                if os.path.exists(fp): os.remove(fp)
         done[s["sci"]] = rec; n += 1
     json.dump(done, open(OUT, "w"))
     got = sum(1 for r in done.values() if r["main"]); fem = sum(1 for r in done.values() if r["female"])
