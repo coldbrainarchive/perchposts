@@ -157,7 +157,7 @@ def plan(s):
     is_f = lambda f: bool(FEM.search(f + " " + caps.get(f, ""))) and not MALE.search(f + " " + caps.get(f, ""))
     lead = [i["file"] for i in ok if i["lead"]]
     main_c, fem_c = [], [i["file"] for i in ok if is_f(i["file"])]
-    for f in p18 + lead + [i["file"] for i in ok if MALE.search(i["file"] + " " + i["cap"]) or re.search(r"adult|breeding", i["cap"], re.I)] + [i["file"] for i in ok]:
+    for f in lead + p18 + [i["file"] for i in ok if MALE.search(i["file"] + " " + i["cap"]) or re.search(r"adult|breeding", i["cap"], re.I)] + [i["file"] for i in ok]:
         if BAD.search(f) or f in main_c: continue
         if is_f(f):
             if f not in fem_c: fem_c.insert(0, f)
