@@ -16,10 +16,10 @@ def final(sci, k):
     c = C.get(sci, {}).get(k)
     if c and c.get("file") and c["file"] != r["file"] and (r.get("lead") or c["file"] not in r.get("alts", [])): c = None   # colours of an older pick
     if c and not c.get("failed"): r = c                     # colour pass result (may be a swapped-in alternate)
-    elif c and c.get("failed"): return None, "photo could not be downloaded"
+    elif c and c.get("failed"): pass   # the colour job couldn't fetch it; the photo pick itself still stands (colours are optional now)
     lead = R.get(sci, {}).get(k, {}).get("lead") and r.get("file") == R[sci][k]["file"]
     if r.get("flag") and not lead: return None, "no clear single bird in any candidate photo"   # the article's photo is never dropped
-    if not r.get("colours"): return None, "not coloured yet"
+    # colours are optional: avatars no longer take colours from photos (user, 2026-11-28), so a missing colour sample never skips a species
     out = {x: r.get(x) for x in KEEP}
     if out.get("author"): out["author"] = html.unescape(out["author"])   # credits sometimes arrive as "&amp;"
     return out, None
