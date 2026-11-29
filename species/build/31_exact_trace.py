@@ -17,6 +17,8 @@ def exact_side(g, prob, P):
     m = prob >= .5; gy, gx = np.mgrid[0:H, 0:W]
     eye = A(P["eye"]); bt, bb = A(P["beak_tip"]), A(P["beak_base"]); belly = A(P["belly"])
     body_pts = [A(P[k]) for k in ["beak_tip", "beak_base", "crown", "nape", "back", "tail_tip", "wing_tip", "belly", "breast", "throat"] if k in P]
+    if "crown" in P and "eye" in P:   # room above the head for ear tufts and crests (the crown point is the top of the head, not the tuft tip)
+        cr, ey_ = A(P["crown"]), A(P["eye"]); up_ = cr - ey_; body_pts += [cr + up_ * 1.6, cr + up_ * 1.2 + (cr - A(P["nape"])) * .6 if "nape" in P else cr + up_ * 1.2]
     size = np.linalg.norm(bt - A(P["tail_tip"])) if "tail_tip" in P else 150
     hull = poly_mask(hull_pts(np.array(body_pts)))
     grow = int(max(5, size * .06)) | 1
