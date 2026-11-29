@@ -28,7 +28,7 @@ PROMPT = {
           "species' true colours, markings and proportions right. " + WHITE}
 RULES = {   # learned from the user's reviews (2026-11-29): applied to every image of that view
   "top": " Level flight: the body flat and straight, both wings fully extended straight out to their full span, not banking or turning, "
-         "not tilted, symmetrical left and right. Match the pose and camera angle of the last image (an approved example).",
+         "not tilted, symmetrical left and right. Match the pose and camera angle of the last image (an approved example), but NOT its wing shape: the wings must have this species' own true shape, length and width (e.g. short broad rounded wings, long narrow pointed wings) as in the first image.",
   "side": " A calm, natural resting pose: no display (no inflated throat pouch, no fanned display tail, no raised crest unless the species "
           "always shows it)."}
 POSE_EX = {"top": "species/raw/gen_refs/gulls__top.png"}   # approved top-down example sent along as the pose to copy

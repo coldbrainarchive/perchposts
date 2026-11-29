@@ -35,7 +35,10 @@ for c in CATS:
         while l > 0 and r[l - 1]: l -= 1
         while g < FW - 1 and r[g + 1]: g += 1
         th.append((g - l) / 2)
-    m["cx"] = float(cxm); m["tailHalf"] = float(max(th)) if th else 0.0
+    # tail spread = the furthest bird pixel from the centre line in the back part of the tail rows (ALL pixels, so separate
+    # streamers of a forked tail, like a swallow's, count as tail too)
+    rows = (ys >= by + (ty - by) * .6) & (ys <= ty + 4)
+    m["cx"] = float(cxm); m["tailHalf"] = float(max(max(th) if th else 0, np.abs(xs[rows] - cxm).max() if rows.any() else 0))
     tk = 600 / max(FW, FH); fim = full.resize((round(FW * tk), round(FH * tk)), Image.LANCZOS)
     bd["morph"] = {"src": png(fim), "W": FW, "H": FH, "tailY": RT.get("tail_tip", {}).get("y", 1) * FH, **m}
     birds.append(bd)
