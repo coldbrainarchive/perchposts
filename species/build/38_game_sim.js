@@ -215,11 +215,12 @@
     const kf = k / .8, w = 54 * .8 * kf * cfg.size * (m.bodyFrac || .5) * 1.2, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
     const kn = Math.max(k, w * .5 / 16.2);   // the stick pile ends up a little wider than the bird
     if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; window.__simNestFront(x, y, kn); c.restore(); }
-    const base = y + 3.2 * kn;   // where the belly sits, a little below the nest's middle (down in the cup)
+    const base = y + 10.5 * kn;   // the belly sits down behind the nest's front rim
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, base); if (faceR) c.scale(-1, 1); c.scale(1, br);
     c.drawImage(im, -w / 2, -h, w, h); c.restore();
     // the front of the nest over the bird's lower part (the nest picture again, clipped to its front half)
-    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.beginPath(); c.rect(x - 40 * kn, y + 0.6 * kn, 80 * kn, 40 * kn); c.clip(); window.__simNestFront(x, y, kn); c.restore(); }
+    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; // only the front RIM (sticks in front of the hollow), so it covers the bottom of the bird like the edge of a real nest
+      c.beginPath(); c.rect(x - 40 * kn, y + 1 * kn, 80 * kn, 40 * kn); c.ellipse(x, y - 1 * kn, 10.5 * kn, 8.2 * kn, 0, 0, 7); c.clip('evenodd'); window.__simNestFront(x, y, kn); c.restore(); }
     return true; };
 
   // ---------- the Sim panel ----------
