@@ -18,6 +18,7 @@ popus = json.load(open(P_OUT)) if os.path.exists(P_OUT) else {}
 kopus = json.load(open(K_OUT)) if os.path.exists(K_OUT) else {}
 WATER = {"Ducks", "Geese", "Swans", "Grebes", "Loons", "Cormorants & anhingas", "Auks & puffins", "Albatrosses & petrels", "Penguins", "Rails & coots", "Gulls", "Pelicans", "Boobies & gannets"}
 CLING = {"Woodpeckers", "Swifts"}
+FRONT = {"Owls"}   # owls are drawn face-on: keep photos of a whole owl facing the camera
 
 # same questions and answers as Run 2 (pose) and Run 4 (points)
 src = open("species/build/18_group_photos.py").read()
@@ -30,6 +31,7 @@ PT_SYSTEM = eval(src.split("SYSTEM = ", 1)[1].split("\n\npts = ", 1)[0])
 
 def ok_pose(p, group):
     if not p or "error" in p: return False
+    if group in FRONT: return p["view"] == "front" and p["facing"] == "toward_camera" and p["whole_bird"] and not p["other_birds"] and p["pose"] in ("perched", "standing")
     poses = ("standing", "perched", "clinging") if group in CLING else ("standing", "perched")
     return p["view"] == "side" and p["facing"] in ("left", "right") and not p["other_birds"] and (
         (p["pose"] in poses and p["whole_bird"]) or (p["pose"] == "swimming" and group in WATER))
@@ -69,7 +71,7 @@ rescued = [k for k, p in popus.items() if ok_pose(p, man[k]["group"])]
 print("pose re-check done:", len(rescued), "photos rescued", f"~${cost():.2f}", flush=True)
 
 # ── B. points: odd photos + rescued photos ──
-todoB = [k for k in dict.fromkeys(odd + rescued) if k not in kopus]
+todoB = [k for k in dict.fromkeys(odd + rescued) if k not in kopus and man[k]["group"] not in FRONT]
 print(len(todoB), "photos to re-mark (points)", flush=True)
 def doB(k):
     r = ask(man[k]["path"], PT_SYSTEM, PT_SCHEMA, "Mark the points.")
@@ -88,7 +90,7 @@ keep = {}
 for k, v in man.items():
     p = popus.get(k) or pose.get(k)
     if ok_pose(p, v["group"]):
-        keep.setdefault(v["group"], []).append({"key": k, "sci": v["sci"], "path": v["path"], "facing": p["facing"], "head_box": p["head_box"], "pose": p["pose"]})
+        keep.setdefault(v["group"], []).append({"key": k, "sci": v["sci"], "path": v["path"], "facing": "front" if v["group"] in FRONT else p["facing"], "head_box": p["head_box"], "pose": p["pose"]})
 json.dump(keep, open("species/out/group_photos.json", "w"), indent=0)
 print("kept", sum(len(x) for x in keep.values()), "photos in", len(keep), "groups; fewest:", sorted(((len(x), g) for g, x in keep.items()))[:10], flush=True)
 print(f"total ~${cost():.2f}", flush=True)

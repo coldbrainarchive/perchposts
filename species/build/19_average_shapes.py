@@ -12,6 +12,8 @@ from PIL import Image, ImageFilter
 KEEP = json.load(open("species/out/group_photos.json")); OUT = "species/out/shapes"; os.makedirs(OUT, exist_ok=True)
 MASKS = "species/raw/group_masks"; os.makedirs(MASKS, exist_ok=True)
 W, H = 360, 300; HEAD = np.array([255., 95.]); REACH = 95.   # canvas, where the head centre goes, head-to-body distance
+FRONT = {"Owls"}   # face-on groups (owls sit facing the camera): head centred, no flip, averaged with their mirror image
+head_for = lambda g: np.array([180., 95.]) if g in FRONT else HEAD
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 def masks_for(group, items):   # one birdmask run per group folder
@@ -40,6 +42,7 @@ def aligned(it, group):
     c = np.array([xs.mean(), ys.mean()]); d = np.hypot(*(np.array([hx, hy]) - c))
     if d < 5: return None
     k = REACH / d   # scale so the head sits REACH px from the body centre
+    HEAD = head_for(group)
     # resample into the common canvas: canvas point p -> photo point (p - HEAD) / k + head
     gy, gx = np.mgrid[0:H, 0:W]; sx = ((gx - HEAD[0]) / k + hx).astype(int); sy = ((gy - HEAD[1]) / k + hy).astype(int)
     ok = (sx >= 0) & (sx < w) & (sy >= 0) & (sy < h); out = np.zeros((H, W), bool); out[ok] = m[sy[ok], sx[ok]]
@@ -69,6 +72,7 @@ for group, items in sorted(KEEP.items()):
     cut = max(.35, np.median(iou) - 2.2 * np.median(np.abs(iou - np.median(iou)))) if len(A) >= 5 else 0
     keepm = iou >= cut
     prob = S[keepm].mean(0) if keepm.sum() else S.mean(0)
+    if group in FRONT: prob = (prob + prob[:, ::-1]) / 2   # face-on: left and right sides the same (head is at the canvas centre)
     Image.fromarray((prob * 255).astype(np.uint8)).save(f"{OUT}/{slug(group)}.png")
     res[group] = {"photos": len(items), "aligned": len(A), "used": [u for u, k in zip(used, keepm) if k], "dropped": [u for u, k in zip(used, keepm) if not k],
                   "iou": [round(float(x), 3) for x in iou], "consistency": round(float(np.median(iou)), 3), "outline": outline(prob)}

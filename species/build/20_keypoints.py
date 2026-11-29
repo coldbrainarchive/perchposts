@@ -11,6 +11,8 @@ import anthropic
 SH = json.load(open("species/out/shapes.json")); KEEP = json.load(open("species/out/group_photos.json"))
 BYK = {it["key"]: (g, it) for g, items in KEEP.items() for it in items}
 PTS = ["beak_tip", "beak_base", "eye", "crown", "nape", "throat", "back", "breast", "belly", "wing_tip", "tail_tip", "leg_top", "foot"]
+FRONT = {"Owls"}   # face-on groups: their own points, marked by Opus in 22_owls_face_on.py
+FRONT_PTS = ["beak_tip", "eye_l", "eye_r", "crown", "ear_l", "ear_r", "shoulder_l", "shoulder_r", "belly", "foot_l", "foot_r", "tail_tip"]
 OUTP = "species/raw/group_photos/points.json"; MASKS = "species/raw/group_masks"
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 PT = {"type": "object", "additionalProperties": False, "required": ["x", "y", "visible"],
@@ -28,7 +30,7 @@ visible: false if that part is hidden or out of the frame (still give your best 
 pts = json.load(open(OUTP)) if os.path.exists(OUTP) else {}
 OPUS = "species/raw/group_photos/points_opus.json"   # Opus's second opinion (21_opus_recheck.py) wins where it has one
 opus = json.load(open(OPUS)) if os.path.exists(OPUS) else {}
-todo = [k for g, r in SH.items() for k in r["used"] if k not in pts and k not in opus]
+todo = [k for g, r in SH.items() if g not in FRONT for k in r["used"] if k not in pts and k not in opus]
 print(len(todo), "photos to mark", flush=True)
 client = anthropic.Anthropic(); lock = threading.Lock(); tok = [0, 0]
 def mark(k):
@@ -59,7 +61,8 @@ def transform(k, g, it):
     if not os.path.exists(mp): return None
     m = np.asarray(Image.open(mp).convert("L")) > 128; h, w = m.shape; b = it["head_box"]; right = it["facing"] == "right"
     hx, hy = (b["x0"] + b["x1"]) / 2 * w, (b["y0"] + b["y1"]) / 2 * h
-    if not right: m = m[:, ::-1]; hx = w - hx
+    if it["facing"] == "left": m = m[:, ::-1]; hx = w - hx
+    right = it["facing"] != "left"; H0 = np.array([180., 95.]) if g in FRONT else HEAD
     body = m.copy(); bx0, bx1 = sorted([(b["x0"] if right else 1 - b["x1"]) * w, (b["x1"] if right else 1 - b["x0"]) * w])
     body[int(b["y0"] * h):int(b["y1"] * h), int(bx0):int(bx1)] = False
     ys, xs = np.nonzero(body)
@@ -67,16 +70,16 @@ def transform(k, g, it):
     c = np.array([xs.mean(), ys.mean()]); d = np.hypot(*(np.array([hx, hy]) - c))
     if d < 5: return None
     k_ = REACH / d
-    return lambda x, y: ((((w - x * w) if not right else x * w) - hx) * k_ + HEAD[0], (y * h - hy) * k_ + HEAD[1])
+    return lambda x, y: ((((w - x * w) if not right else x * w) - hx) * k_ + H0[0], (y * h - hy) * k_ + H0[1])
 out = {}
 for g, r in SH.items():
-    acc = {p: [] for p in PTS}
+    names = FRONT_PTS if g in FRONT else PTS; acc = {p: [] for p in names}
     for k in r["used"]:
         if k not in pts: continue
         f = transform(k, BYK[k][0], BYK[k][1])
         if not f: continue
-        for p in PTS:
-            q = pts[k][p]
+        for p in names:
+            q = pts[k].get(p) or {}
             if q.get("visible") and 0 <= q["x"] <= 1 and 0 <= q["y"] <= 1: acc[p].append(f(q["x"], q["y"]))
     med = {}
     for p, v in acc.items():
