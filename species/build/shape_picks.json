@@ -60,7 +60,8 @@
    "batch1b_note": "needs feet; full body",
    "tail_t": 1.8,
    "batch2": "still wrong",
-   "batch2_note": "same as ducks: full body out of water, thicker legs"
+   "batch2_note": "same as ducks: full body out of water, thicker legs",
+   "batch2b": "still wrong"
   },
   "Swifts": {
    "pick": "plates",
@@ -71,8 +72,10 @@
    "batch2_note": "smooth the notch on the back where the tail connects",
    "legs": {
     "legMin": 0.12,
-    "footK": 0.9
-   }
+    "footK": 0.9,
+    "smoothRump": 1
+   },
+   "batch2b": "looks right"
   },
   "Cormorants & anhingas": {
    "pick": "plates",
@@ -103,7 +106,8 @@
    "confirm": "no opinion",
    "confirm_note": "feet",
    "batch2": "still wrong",
-   "batch2_note": "make it more obvious that they are legs"
+   "batch2_note": "make it more obvious that they are legs",
+   "batch2b": "still wrong"
   },
   "Ground cuckoos & coucals": {
    "pick": "fixes",
@@ -256,7 +260,8 @@
    "tail_style": "tip",
    "batch1b_note": "smaller back, longer tail feathers",
    "batch2": "still wrong",
-   "batch2_note": "less back, longer tail sticking up"
+   "batch2_note": "less back, longer tail sticking up",
+   "batch2b": "still wrong"
   },
   "Waxwings": {
    "pick": "fixes",
@@ -410,7 +415,8 @@
    "confirm": "looks right",
    "confirm_note": "maybe add feet",
    "batch2": "still wrong",
-   "batch2_note": "needs to look like a duck out of water: rounder, fuller body, thicker waterfowl legs"
+   "batch2_note": "needs to look like a duck out of water: rounder, fuller body, thicker waterfowl legs",
+   "batch2b": "still wrong"
   },
   "Guineafowl": {
    "pick": "base",
@@ -444,7 +450,9 @@
    "confirm": "still wrong",
    "confirm_note": "needs to be bigger; no stick legs/feet like other birds; no weird tail",
    "batch2": "still wrong",
-   "batch2_note": "body longer; legs look like part of the body (really thick legs) like the photo"
+   "batch2_note": "body longer; legs look like part of the body (really thick legs) like the photo",
+   "batch2b": "still wrong",
+   "batch2b_note": "no back hump"
   },
   "Bustards": {
    "pick": "base",
@@ -488,7 +496,8 @@
    "confirm": "still wrong",
    "confirm_note": "pointier beak, needs legs",
    "batch2": "still wrong",
-   "batch2_note": "same as ducks, and the tail needs to stick up"
+   "batch2_note": "same as ducks, and the tail needs to stick up",
+   "batch2b": "still wrong"
   },
   "Honeyeaters & sunbirds": {
    "pick": "base",
@@ -511,7 +520,8 @@
    "tail_style": "tip",
    "tail_t": 1.8,
    "batch2": "still wrong",
-   "batch2_note": "same as ducks: full body out of water, thicker legs"
+   "batch2_note": "same as ducks: full body out of water, thicker legs",
+   "batch2b": "still wrong"
   },
   "Sandgrouse": {
    "pick": "fixes",
@@ -643,8 +653,10 @@
    "batch2": "looks right",
    "batch2_note": "smooth the notch on the back where the tail connects",
    "legs": {
-    "legMin": 0.14
-   }
+    "legMin": 0.14,
+    "smoothRump": 1
+   },
+   "batch2b": "looks right"
   },
   "Vultures": {
    "pick": "base",
@@ -678,5 +690,6 @@
   }
  },
  "_tail_round": "user 2026-11-29: 'tail round at the end' = the tail must END IN FANNED FEATHERS like the birds that look right (fixes-round tail), not a small rounded lump",
- "_batch1": "user 2026-11-29: batch-1 fan changed the whole back of the body (thinner rump/waist) - the BODY MUST STAY AS PICKED; only the tail tip fans out. Locked with the batch-1 fan: wagtails, jacamars, waxwings."
+ "_batch1": "user 2026-11-29: batch-1 fan changed the whole back of the body (thinner rump/waist) - the BODY MUST STAY AS PICKED; only the tail tip fans out. Locked with the batch-1 fan: wagtails, jacamars, waxwings.",
+ "_user_refs": "user's own reference photos 2026-11-29 in species/raw/user_refs/: wren, mute-swan, barred-owl (side view, legs), common-loon-on-land (lying), eurasian-coot, mallard (standing) - copy these shapes"
 }
