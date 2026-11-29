@@ -24,11 +24,24 @@ RT_ALL = json.load(open("species/raw/gen_refs/wing_roots.json")); B = {b["cat"]:
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-"); names = {slug(k): v["name"] for k, v in B.items()}
 SPX = {}
 for r in json.load(open("species/out/species.json")): SPX[r["sci"].lower()] = r
+# land speed estimate (no measured running speeds exist for most birds): from AVONET leg (tarsus) length and lifestyle.
+# Running speed grows with leg length^0.75 (an ostrich's legs ~15x a pigeon's -> ~70 km/h); ground birds faster, perching
+# and water birds slower, aerial birds (swifts, swallows) barely walk. Anchor: a pigeon (~30 mm tarsus) ~9 km/h.
+import openpyxl
+ws_ = openpyxl.load_workbook("species/raw/avonet.xlsx", read_only=True)["AVONET2_eBird"]; it = ws_.iter_rows(values_only=True); hd = next(it)
+AV = {str(r[hd.index("Species2")]).lower(): r for r in it if r[hd.index("Species2")]}
+LIFE = {"Terrestrial": 1.6, "Generalist": 1.0, "Insessorial": .75, "Aquatic": .7, "Aerial": .4}
+def land_kmh(sci):
+    r = AV.get(sci.lower())
+    if not r: return None, None
+    try: ts = float(r[hd.index("Tarsus.Length")])
+    except (TypeError, ValueError): return None, None
+    life = r[hd.index("Primary.Lifestyle")]; return round(9 * (ts / 30) ** .75 * LIFE.get(life, 1), 1), life
 birds = []
 for c in CATS:
     RT = RT_ALL[c]; full = Image.open(f"species/raw/gen_refs/cut/{c}__top.png").convert("RGBA"); FW, FH = full.size
     A = np.asarray(full)[..., 3] > 40; ys, xs = np.nonzero(A); m = {"cat": c, "name": names.get(c, c), "W": FW, "H": FH}
-    sp = SPX.get(next(b["sci"] for k, b in B.items() if slug(k) == c).lower(), {}); m["wingspanCm"] = sp.get("wingspanCm"); m["massG"] = sp.get("mass")   # real size (species database)
+    sp = SPX.get(next(b["sci"] for k, b in B.items() if slug(k) == c).lower(), {}); m["wingspanCm"] = sp.get("wingspanCm"); m["massG"] = sp.get("mass"); m["kmh"] = sp.get("kmh"); m["landKmh"], m["life"] = land_kmh(next(b["sci"] for k, b in B.items() if slug(k) == c))   # real size (species database)
     cxm = (xs.min() + xs.max()) / 2; ty = RT.get("tail_tip", {}).get("y", 1) * FH
     for sd, f, bk in ((-1, "left_front", "left_back"), (1, "right_front", "right_back")):
         fx, fy = RT[f]["x"] * FW, RT[f]["y"] * FH; bx_, by_ = RT[bk]["x"] * FW, RT[bk]["y"] * FH
@@ -77,6 +90,11 @@ rep("      const go = () => { landed = false; flyDir(bearing(p, [g.lat, g.lng]))
     "      if (landed && window.__simWalk) { const t = srv(), brg = bearing(p, [g.lat, g.lng]), v = window.__simWalk, f = { from: p, to: p, b0: brg, b1: brg, depart: t, v }; f.arrive = t + km(p, [g.lat, g.lng]) / v * 1000; me = f; flySent = Date.now(); flyWait++;   // SIM: walk there\n        sendQ(() => api('/hunt/fly', { brg, t, walk: v, dist: km(p, [g.lat, g.lng]) })).then(x => { flyWait = Math.max(0, flyWait - 1); if (x.s === 200 && x.j.me && !x.j.stale && on && flyWait === 0) setMe(x.j.me, 'fly'); }); return; }\n      const go = () => { landed = false; flyDir(bearing(p, [g.lat, g.lng])); target = { lat: g.lat, lng: g.lng, t0: performance.now() }; };\n")
 rep("          else drawBird(s.x, s.y, ang, mine, 1, 1, swoop, pose('@me', moving, bankAt(me, now), dt)); } }",
     "          else if (landed && moving) drawBird(s.x, s.y, ang, mine, 1.25, 1, 1, { span: 0.32, bk: 0, lift: 0, walk: 1 });   // SIM: walking\n          else drawBird(s.x, s.y, ang, mine, 1, 1, swoop, pose('@me', moving, bankAt(me, now), dt)); } }")
+# each bird flies at its own speed (SIM 'Speeds: Real'): flights carry v, the flight's length, stamina and the server use it
+rep("      const f = fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: t }); f.arrive = t + flyFor(f._T); me = f; flySent = Date.now(); flyWait++;",
+    "      const v = window.__simFlySpeed ? window.__simFlySpeed() : 0, f = fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: t, ...(v ? { v } : {}) }); f.arrive = t + (f._T + 14 / (v || SPEED)) * 1000; me = f; flySent = Date.now(); flyWait++;   // SIM: own speed")
+rep("sendQ(() => api('/hunt/fly', { brg, t })).then(", "sendQ(() => api('/hunt/fly', { brg, t, ...(v ? { speed: v } : {}) })).then(")
+rep("if (flying) { if (wet) { wet = false; } enAdd(-SPEED * Math.min(5000, dms) / 1000); }", "if (flying) { if (wet) { wet = false; } enAdd(-(me.v || SPEED) * Math.min(5000, dms) / 1000); }")
 rep("    function landNow(quiet) {\n", "    window.__simCtl = { state: () => ({ on, landed, moving: !!(me && srv() < me.arrive) }), land: () => { if (on && !landed && me) landNow(); }, fly: () => { if (on && landed && me) { const t = srv(), h = headAt(me, t); landed = false; me = { ...me, arrive: Math.min(me.arrive, t) }; flyDir(h != null ? h : (me.b1 ?? 0)); } } };   // SIM: Land / Fly button\n    function landNow(quiet) {\n")
 open(os.path.join(G, "globe-page.js"), "w").write(pg)
 ix = open(os.path.join(SRC, "index.html")).read()

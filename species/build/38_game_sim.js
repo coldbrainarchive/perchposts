@@ -9,14 +9,19 @@
   const b64u = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   window.SIM_TOKEN = 'sim.' + b64u(JSON.stringify({ username: 'sim-bird' })) + '.sim';
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel' }, ls.get('sim_cfg', {}));
+  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel', speed: 'real' }, ls.get('sim_cfg', {}));
   // real sizes from the species database (wingspan): 60 cm (a pigeon) = today's game size. "rel" squeezes the range (square
   // root, limited to 0.55x-1.8x so a hummingbird is still visible and an albatross still fits); "true" is to scale
   const realK = m => { const ws = m && m.wingspanCm; if (!ws || cfg.real === 'same') return 1;
     return cfg.real === 'true' ? Math.max(.3, Math.min(3, ws / 60)) : Math.max(.55, Math.min(1.8, Math.sqrt(ws / 60))); };
   const saveCfg = () => ls.set('sim_cfg', cfg);
   window.__simCfg = cfg;   // (for testing)
-  window.__simWalk = 0.12;   // walking speed, km/s (flying is 0.35)
+  // each bird's own flying speed (species database estimate, km/h): a pigeon (45 km/h) flies at today's game speed;
+  // limited to 0.5x-1.8x of it
+  window.__simFlySpeed = () => { if (cfg.speed !== 'real') return 0; const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird); return m && m.kmh ? 0.35 * Math.max(.5, Math.min(1.8, m.kmh / 45)) : 0; };
+  // walking speed, km/s: 0.12 for everyone ('Same'), or each bird's own land speed relative to a pigeon's
+  const walkFor = () => { const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird); return cfg.speed === 'real' && m && m.landKmh ? 0.12 * Math.max(.35, Math.min(3, m.landKmh / 13)) : 0.12; };   // a pigeon (13 km/h estimate) walks at 0.12
+  Object.defineProperty(window, '__simWalk', { get: walkFor });
 
   // ---------- the fake server (ported from worker.js /hunt/*) ----------
   let LAND_ROWS = null; const LAND_ROW = new Map();
@@ -94,11 +99,13 @@
       return [200, { now, me: { from: p, to: p, b0: h, b1: h, depart: now, arrive: now }, st: stats(now) }]; }
     if (path === '/hunt/fly') { const brg = +body.brg; if (!Number.isFinite(brg) || Math.abs(brg) > 100) return [400, { error: 'Bad heading' }];
       const f0 = flight(me), p = posAt(me, at), h = at < me.arrive_at ? headAt(f0, at) : null, wv = +body.walk > 0 && +body.walk < 0.3 ? +body.walk : 0;
+      const fv = +body.speed > 0 && +body.speed < 1 ? +body.speed : 0;   // the bird's own flying speed
       const f = wv ? { from: p, to: p, b0: brg, b1: brg, depart: at, v: wv, arrive: at + Math.round(Math.min(20, Math.max(0, +body.dist || 0)) / wv * 1000) }   // walking: straight to the tapped spot, then stops
-        : fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: at });
-      if (!wv) f.arrive = at + Math.round(flyFor(f._T));
-      me.flown = (me.flown || 0) + segKm(me); Object.assign(me, { from_lat: p[0], from_lng: p[1], to_lat: p[0], to_lng: p[1], brg0: f.b0, brg1: f.b1, depart_at: at, arrive_at: f.arrive }); if (wv) me.v = wv; else delete me.v; save();
-      return [200, { now, me: { from: p, to: p, b0: f.b0, b1: f.b1, depart: at, arrive: f.arrive, ...(wv ? { v: wv } : {}) } }]; }
+        : fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: at, ...(fv ? { v: fv } : {}) });
+      if (!wv) f.arrive = at + Math.round((f._T + 14 / (fv || SPEED)) * 1000);
+      if (fv) f.v = fv;
+      me.flown = (me.flown || 0) + segKm(me); Object.assign(me, { from_lat: p[0], from_lng: p[1], to_lat: p[0], to_lng: p[1], brg0: f.b0, brg1: f.b1, depart_at: at, arrive_at: f.arrive }); if (f.v) me.v = f.v; else delete me.v; save();
+      return [200, { now, me: { from: p, to: p, b0: f.b0, b1: f.b1, depart: at, arrive: f.arrive, ...(f.v ? { v: f.v } : {}) } }]; }
     if (path === '/hunt/eat') { if (S.balance < 1) return [409, { none: true, balance: 0 }]; S.balance--; save(); return [200, { ok: true, balance: S.balance }]; }
     if (path === '/hunt/drown') { const h = [me.home_lat, me.home_lng], b = me.brg1 ?? 0;
       Object.assign(me, { from_lat: h[0], from_lng: h[1], to_lat: h[0], to_lng: h[1], brg0: b, brg1: b, depart_at: now, arrive_at: now }); S.balance = 0; save();
@@ -249,10 +256,10 @@ body.hunting .sim-nest{display:block}
     const upd = () => { const C = window.__simCtl; if (C) { const st = C.state(); const t = st.landed ? 'Fly' : 'Land'; if (lb.textContent !== t) lb.textContent = t; } };
     setInterval(upd, 250);
     const draw = () => {
-      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
+      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Speeds</h4><div class="sim-r" data-k="speed"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
       const g = p.querySelector('.sim-g');
-      for (const m of window.SIM_BIRDS) { const x = document.createElement('button'); x.className = m.cat === cfg.bird ? 'on' : ''; const im = document.createElement('img'); im.src = m.src; x.append(im, document.createTextNode(m.name + (m.wingspanCm ? ' · ' + Math.round(m.wingspanCm) + ' cm' : ''))); x.onclick = () => { cfg.bird = m.cat; saveCfg(); draw(); }; g.appendChild(x); }
-      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']] };
+      for (const m of window.SIM_BIRDS) { const x = document.createElement('button'); x.className = m.cat === cfg.bird ? 'on' : ''; const im = document.createElement('img'); im.src = m.src; x.append(im, document.createTextNode(m.name + (m.wingspanCm ? ' · ' + Math.round(m.wingspanCm) + ' cm' : '') + (m.kmh ? ' · fly ' + m.kmh + ' km/h' : '') + (m.landKmh ? ' · walk ' + m.landKmh : ''))); x.onclick = () => { cfg.bird = m.cat; saveCfg(); draw(); }; g.appendChild(x); }
+      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']], speed: [['Same', 'same'], ['Real', 'real']] };
       for (const r of p.querySelectorAll('[data-k]')) { const k = r.dataset.k; for (const [label, v] of opts[k]) { const x = document.createElement('button'); x.textContent = label; x.className = cfg[k] === v ? 'on' : ''; x.onclick = () => { cfg[k] = v; saveCfg(); draw(); }; r.appendChild(x); } }
       p.querySelector('[data-reset]').onclick = () => window.__simReset();
     };
