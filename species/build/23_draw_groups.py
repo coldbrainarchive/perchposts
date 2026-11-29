@@ -121,6 +121,8 @@ def side_group(g, prob, P):
     # clean off leg and perch stragglers BELOW the belly only (cleaning everything would cut thin necks: storks, cranes, flamingos)
     # (only thin strands go — a box cut here bit notches out of low-slung bellies)
     low = gy > belly[1] + 2; core = np.where(low, morph(core, 9, "open"), core)
+    if legs: core &= ~(gy > max(legs[0][1], legs[1][1]) - 1)   # below the feet is perch (posts, branches), never bird
+    elif not swim: core &= ~(gy > belly[1] + 3)   # feet hidden: nothing below the lowest point of the belly is bird either
     core = joined(core, eye)
     core = smooth_belly(core, A(P["breast"]) if "breast" in P else eye)
     # tail: from the rump (furthest body point toward the median tail tip) out to the tail tip

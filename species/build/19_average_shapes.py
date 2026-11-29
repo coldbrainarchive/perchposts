@@ -12,6 +12,7 @@ from PIL import Image, ImageFilter
 KEEP = json.load(open("species/out/group_photos.json")); OUT = "species/out/shapes"; os.makedirs(OUT, exist_ok=True)
 MASKS = "species/raw/group_masks"; os.makedirs(MASKS, exist_ok=True)
 W, H = 360, 300; HEAD = np.array([255., 95.]); REACH = 95.   # canvas, where the head centre goes, head-to-body distance
+PICKS = json.load(open("species/raw/group_photos/reference_picks.json")) if os.path.exists("species/raw/group_photos/reference_picks.json") else {}   # hand-picked reference photos
 REF_MIN = 8   # categories with fewer usable photos than this use one reference photo instead of an average
 FRONT = {"Owls"}   # face-on groups (owls sit facing the camera): head centred, no flip, averaged with their mirror image
 head_for = lambda g: np.array([180., 95.]) if g in FRONT else HEAD
@@ -75,7 +76,7 @@ for group, items in sorted(KEEP.items()):
     prob = S[keepm].mean(0) if keepm.sum() else S.mean(0)
     ref = None
     if keepm.sum() < REF_MIN:   # too few photos to average well: use the single most typical photo as the shape (user's call)
-        b = int(np.argmax(iou)); ref = used[b]; prob = S[b]; keepm = np.zeros(len(A), bool); keepm[b] = True
+        b = used.index(PICKS[group]) if PICKS.get(group) in used else int(np.argmax(iou)); ref = used[b]; prob = S[b]; keepm = np.zeros(len(A), bool); keepm[b] = True   # hand-picked if there is one
     if group in FRONT: prob = (prob + prob[:, ::-1]) / 2   # face-on: left and right sides the same (head is at the canvas centre)
     Image.fromarray((prob * 255).astype(np.uint8)).save(f"{OUT}/{slug(group)}.png")
     res[group] = {"photos": len(items), "aligned": len(A), "used": [u for u, k in zip(used, keepm) if k], "dropped": [u for u, k in zip(used, keepm) if not k],
