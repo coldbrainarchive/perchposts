@@ -195,7 +195,8 @@ def side_group(g, prob, P):
                 c = sh + ax * t; top.append(c - nrm * half * prof * .45); bot.append(c + nrm * half * prof)
             wing = [r1(q) for q in top + bot[::-1]]
     return {"view": "side", "outline": [r1(q) for q in outline], "eye": r1(eye), "eye_r": round(float(np.clip(np.linalg.norm(A(P["crown"]) - A(P["throat"])) * .1, 2.2, 6)), 1) if "crown" in P and "throat" in P else 3.5,
-            "beak": {"base": r1(bb), "tip": r1(bt), "depth": round(depth, 1)}, "wing": wing, "legs": legs, "tail": tail, "back": r1(A(P["back"])) if "back" in P else None}
+            "beak": {"base": r1(bb), "tip": r1(bt), "depth": round(depth, 1)}, "wing": wing, "legs": legs, "tail": tail, "back": r1(A(P["back"])) if "back" in P else None,
+            "pts": {k: r1(A(v)) for k, v in P.items()}}   # every body point, for placing colour areas (Run 6)
 
 def front_group(g, prob, P):
     sym = lambda a, b: (A(P[a]) + A(P[b]) * [-1, 1] + [360, 0]) / 2   # average a point with its mirror partner (canvas centre x = 180)
