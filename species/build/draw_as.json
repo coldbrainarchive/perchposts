@@ -1,18 +1,14 @@
 {
- "_why": "Thin categories (too few side-on photos for an average) borrow the body of a similar, well-photographed category; their own AVONET proportions and bill/tail shapes still apply. Big flightless birds = ostriches, rheas, cassowaries and emus pooled into one averaged shape. Reviewed with the user 2026-11-29.",
+ "_why": "Thin categories (too few side-on photos for an average) borrow the body of a similar, well-photographed category; their own AVONET proportions and bill/tail shapes still apply. Reviewed with the user 2026-11-29: loons, swifts and the ostrich/cassowary pool looked worse moved, so they keep their own reference photo.",
  "Ground-rollers": "Pittas & antpittas",
  "Guineafowl": "Partridges & quail",
  "Peafowl": "Pheasants & junglefowl",
  "Turkeys": "Guans & curassows",
  "Seriemas & secretarybird": "Bustards",
- "Loons": "Grebes",
- "Swifts": "Swallows",
  "Mousebirds": "Waxwings",
  "Trogons": "Puffbirds & jacamars",
  "Hoopoes": "Hornbills",
  "Boobies & gannets": "Gulls",
  "Frigatebirds": "Gulls",
- "Tropicbirds": "Gulls",
- "Ostriches & rheas": "Big flightless birds",
- "Cassowaries & emu": "Big flightless birds"
+ "Tropicbirds": "Gulls"
 }
