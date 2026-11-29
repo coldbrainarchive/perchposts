@@ -70,7 +70,15 @@
    "batch2": "still wrong",
    "batch2_note": "same as ducks: full body out of water, thicker legs",
    "batch2b": "still wrong",
-   "batch2d": "still wrong"
+   "batch2d": "still wrong",
+   "batch2e": "looks right",
+   "shape_source": "species/raw/user_refs/gen-common-loon",
+   "shape_settings": {
+    "webbed": 1,
+    "footK": 1.4,
+    "legW": 1.6,
+    "legAttach": 1
+   }
   },
   "Swifts": {
    "pick": "plates",
@@ -377,7 +385,9 @@
    "batch1_note": "don't change the body to fan the tail out",
    "batch1b": "looks right",
    "tail_style": "tip",
-   "batch2d": "still wrong"
+   "batch2d": "still wrong",
+   "batch2e": "body ok? bill wrong",
+   "batch2e_note": "the bill goes up between the eyes (coot frontal shield) - see the photo and gen-eurasian-coot"
   },
   "Bee-eaters": {
    "pick": "base",
