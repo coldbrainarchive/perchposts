@@ -48,6 +48,26 @@ def joined(m, eye):   # the body piece plus the head piece; if they came apart (
     im = Image.new("L", (W, H), 0); ImageDraw.Draw(im).line([tuple(map(float, hs[i])), tuple(map(float, bs[j]))], fill=255, width=9)
     return body | head | (np.asarray(im) > 127)
 
+def smooth_belly(m, breast):
+    # the underside from the breast back to the rear is one smooth outward curve: fill any dent up to the curve that
+    # hugs the lowest points (the smallest bulging-down curve over the bottom edge, column by column)
+    ys, xs = np.nonzero(m)
+    if not len(xs): return m
+    cols = range(int(xs.min()), int(min(breast[0], xs.max())) + 1); pts = []
+    for x in cols:
+        c = np.nonzero(m[:, x])[0]
+        if len(c): pts.append((x, c.max()))
+    if len(pts) < 3: return m
+    hull = []   # upper hull in image coords (largest y) = the curve that bulges down over every bottom point
+    for q in pts:
+        while len(hull) >= 2 and (hull[-1][0] - hull[-2][0]) * (q[1] - hull[-2][1]) - (hull[-1][1] - hull[-2][1]) * (q[0] - hull[-2][0]) >= 0: hull.pop()
+        hull.append(q)
+    hx = np.array([q[0] for q in hull], float); hy = np.array([q[1] for q in hull], float); out = m.copy()
+    for x, yb in pts:
+        y = int(np.interp(x, hx, hy)); top = np.nonzero(m[:, x])[0].min()
+        out[top:y + 1, x] = True   # fill the column down to the curve (keeps the column's own top)
+    return out
+
 DIRS = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]   # N NE E SE S SW W NW (clockwise)
 def trace(m):   # Moore-neighbour boundary trace -> ordered outline pixels
     m = np.pad(m, 1); ys, xs = np.nonzero(m); s = (int(ys[0]), int(xs[0])); out = [s]; cur, b = s, (s[0], s[1] - 1)   # b = last background pixel
@@ -98,10 +118,11 @@ def side_group(g, prob, P):
     swim = sum(1 for k in SH[g]["used"] if BYK.get(k, {}).get("pose") == "swimming") >= len(SH[g]["used"]) / 2   # mostly photographed on the water: no legs
     if "leg_top" in P and "foot" in P and not swim:
         lt, ft = A(P["leg_top"]), A(P["foot"]); legs = [r1(lt), r1(ft)]
-        core &= ~((gy > belly[1] + 2) & (np.abs(gx - (lt[0] + ft[0]) / 2) < 30))
     # clean off leg and perch stragglers BELOW the belly only (cleaning everything would cut thin necks: storks, cranes, flamingos)
-    low = gy > belly[1] + 2; core = np.where(low, morph(core, 5, "open"), core)
+    # (only thin strands go — a box cut here bit notches out of low-slung bellies)
+    low = gy > belly[1] + 2; core = np.where(low, morph(core, 9, "open"), core)
     core = joined(core, eye)
+    core = smooth_belly(core, A(P["breast"]) if "breast" in P else eye)
     # tail: from the rump (furthest body point toward the median tail tip) out to the tail tip
     ys, xs = np.nonzero(core); cen = np.array([xs.mean(), ys.mean()])
     tt = A(P["tail_tip"]) if "tail_tip" in P else None
