@@ -20,7 +20,9 @@
    "pick": "fixes",
    "bird": "Atlantic Puffin",
    "confirm": "still wrong",
-   "confirm_note": "tail too high"
+   "confirm_note": "tail too high",
+   "batch1": "still wrong",
+   "batch1_note": "move the tail further down on the body, don't just point it down"
   },
   "Swallows": {
    "pick": "base",
@@ -31,7 +33,9 @@
    "pick": "base",
    "bird": "Belted Kingfisher",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Pelicans": {
    "pick": "base",
@@ -43,7 +47,9 @@
    "pick": "plates",
    "bird": "Common Loon",
    "confirm": "still wrong",
-   "confirm_note": "needs feet; weird small tail; full body"
+   "confirm_note": "needs feet; weird small tail; full body",
+   "batch1": "still wrong",
+   "batch1_note": ""
   },
   "Swifts": {
    "pick": "plates",
@@ -66,7 +72,9 @@
    "pick": "base",
    "bird": "Great Hornbill",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Owls": {
    "pick": "fixes",
@@ -116,13 +124,17 @@
    "pick": "base",
    "bird": "Rock Pigeon",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Ibises & spoonbills": {
    "pick": "base",
    "bird": "Scarlet Ibis",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end; beak not fully connected to the head"
+   "confirm_note": "tail round at the end; beak not fully connected to the head",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Storks": {
    "pick": "base",
@@ -167,7 +179,9 @@
    "pick": "base",
    "bird": "Australian Brushturkey",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Tits & chickadees": {
    "pick": "base",
@@ -189,33 +203,43 @@
    "pick": "base",
    "bird": "California Quail",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Wrens": {
    "pick": "fixes",
    "bird": "Carolina Wren",
    "note": "weird lump on the back before the tail",
    "confirm": "still wrong",
-   "confirm_note": "weird lump on the back before the tail"
+   "confirm_note": "weird lump on the back before the tail",
+   "batch1": "still wrong",
+   "batch1_note": "don't make the back as thick"
   },
   "Waxwings": {
    "pick": "fixes",
    "bird": "Cedar Waxwing",
    "note": "both look too big; rump not streamlined",
    "confirm": "still wrong",
-   "confirm_note": "needs bigger tail"
+   "confirm_note": "needs bigger tail",
+   "batch1": "looks right",
+   "batch1_note": ""
   },
   "Pittas & antpittas": {
    "pick": "base",
    "bird": "Chestnut-crowned Antpitta",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Hawks & eagles": {
    "pick": "base",
    "bird": "Common Buzzard",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Cuckoos": {
    "pick": "base",
@@ -227,7 +251,9 @@
    "pick": "base",
    "bird": "Common Hoopoe",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Ostriches & rheas": {
    "pick": "fixes",
@@ -239,14 +265,18 @@
    "pick": "base",
    "bird": "Coppersmith Barbet",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Caracaras": {
    "pick": "base",
    "bird": "Crested Caracara",
    "note": "base body, but the fixes-round bill is better",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Tyrant flycatchers": {
    "pick": "fixes",
@@ -257,13 +287,17 @@
    "pick": "base",
    "bird": "Eurasian Coot",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Bee-eaters": {
    "pick": "base",
    "bird": "European Bee-eater",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end before the smaller feathers"
+   "confirm_note": "tail round at the end before the smaller feathers",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Starlings": {
    "pick": "base",
@@ -275,7 +309,9 @@
    "bird": "Galah",
    "note": "needs legs",
    "confirm": "no opinion",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Turacos": {
    "pick": "fixes",
@@ -292,7 +328,9 @@
    "bird": "Great Blue Heron",
    "note": "both bad: no long neck, legs not attached",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Ducks": {
    "pick": "base",
@@ -336,19 +374,25 @@
    "pick": "base",
    "bird": "Little Bustard",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Tinamous": {
    "pick": "base",
    "bird": "Little Tinamou",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end: just take the tail off"
+   "confirm_note": "tail round at the end: just take the tail off",
+   "batch1": "still wrong",
+   "batch1_note": "round the back like the picture"
   },
   "Fantails, monarchs & drongos": {
    "pick": "base",
    "bird": "Magpie-lark",
    "confirm": "looks right",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Swans": {
    "pick": "base",
@@ -360,13 +404,17 @@
    "pick": "base",
    "bird": "Noisy Miner",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Grebes": {
    "pick": "fixes",
    "bird": "Pied-billed Grebe",
    "confirm": "still wrong",
-   "confirm_note": "needs feet and tail too small"
+   "confirm_note": "needs feet and tail too small",
+   "batch1": "still wrong",
+   "batch1_note": ""
   },
   "Sandgrouse": {
    "pick": "fixes",
@@ -397,7 +445,9 @@
    "pick": "base",
    "bird": "Red-vented Bulbul",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Blackbirds & orioles": {
    "pick": "fixes",
@@ -420,14 +470,18 @@
    "pick": "base",
    "bird": "Rufous Hornero",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Puffbirds & jacamars": {
    "pick": "fixes",
    "bird": "Rufous-tailed Jacamar",
    "note": "lumps at the top of the tail need smoothing",
    "confirm": "still wrong",
-   "confirm_note": "lumps at the top of the tail need smoothing"
+   "confirm_note": "lumps at the top of the tail need smoothing",
+   "batch1": "looks right",
+   "batch1_note": ""
   },
   "Cranes": {
    "pick": "base",
@@ -440,7 +494,9 @@
    "pick": "base",
    "bird": "Satin Bowerbird",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Seriemas & secretarybird": {
    "pick": "fixes",
@@ -486,13 +542,17 @@
    "bird": "White Wagtail",
    "note": "fixes-round tail feathers better, just needs a rounder rump before them",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "looks right",
+   "batch1_note": ""
   },
   "Manakins, cotingas & broadbills": {
    "pick": "base",
    "bird": "White-collared Manakin",
    "confirm": "still wrong",
-   "confirm_note": "tail round at the end"
+   "confirm_note": "tail round at the end",
+   "batch1": "still wrong",
+   "batch1_note": "don't change the body to fan the tail out"
   },
   "Warblers": {
    "pick": "fixes",
@@ -500,5 +560,6 @@
    "confirm": "looks right"
   }
  },
- "_tail_round": "user 2026-11-29: 'tail round at the end' = the tail must END IN FANNED FEATHERS like the birds that look right (fixes-round tail), not a small rounded lump"
+ "_tail_round": "user 2026-11-29: 'tail round at the end' = the tail must END IN FANNED FEATHERS like the birds that look right (fixes-round tail), not a small rounded lump",
+ "_batch1": "user 2026-11-29: batch-1 fan changed the whole back of the body (thinner rump/waist) - the BODY MUST STAY AS PICKED; only the tail tip fans out. Locked with the batch-1 fan: wagtails, jacamars, waxwings."
 }
