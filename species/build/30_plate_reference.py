@@ -21,7 +21,7 @@ for name, x in PICKS.items():
     im = Image.open(x["file"]).convert("RGB"); W, H = im.size; b = f["box"]; m = .08 * max(b["x1"] - b["x0"], b["y1"] - b["y0"])
     cx0, cy0, cx1, cy1 = max(0, b["x0"] - m), max(0, b["y0"] - m), min(1, b["x1"] + m), min(1, b["y1"] + m)
     key = "ref-" + slug(name); path = f"species/raw/illustrations/refcrops/{key}.jpg"; im.crop((int(cx0 * W), int(cy0 * H), int(cx1 * W), int(cy1 * H))).save(path, "JPEG", quality=92)
-    tx = lambda v: (v - cx0) / (cx1 - cx0); ty = lambda v: (v - cy0) / (cy1 - cy0); hb = f["head_box"]; cat = FS[x["sci"]]["cat"]
+    tx = lambda v: (v - cx0) / (cx1 - cx0); ty = lambda v: (v - cy0) / (cy1 - cy0); hb = f["head_box"]; cat = x.get("group") or FS[x["sci"]]["cat"]
     GP[cat] = [{"key": key, "sci": x["sci"], "path": path, "facing": f["facing"], "pose": f["pose"], "source": x["page"],
                 "head_box": {"x0": tx(hb["x0"]), "y0": ty(hb["y0"]), "x1": tx(hb["x1"]), "y1": ty(hb["y1"])}}]
     PO[key] = {p: {"x": tx(q["x"]), "y": ty(q["y"]), "visible": q["visible"]} for p, q in f["points"].items()}

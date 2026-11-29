@@ -7,7 +7,8 @@
 #     tells the renderer not to add a tail piece and to paint the tail colour inside the outline instead)
 # Run in a folder where 19 (one picture per group = the aligned cut-out) and 20 (the points) have run. Writes
 # species/out/group_drawings.json there.
-import json
+import json, os
+NOHULL = set(filter(None, os.environ.get("NOHULL", "").split("|")))
 import numpy as np
 from PIL import Image, ImageFilter
 SRC = open("species/build/23_draw_groups.py").read()
@@ -23,7 +24,7 @@ def exact_side(g, prob, P):
     hull = poly_mask(hull_pts(np.array(body_pts)))
     grow = int(max(5, size * .06)) | 1
     hull = np.asarray(Image.fromarray(hull.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(grow))) > 127
-    m &= hull
+    if g not in NOHULL: m &= hull   # clean white-background references with long plumes (peafowl train) keep the whole cut-out
     m = np.where(gy > belly[1] + 2, morph(m, 7, "open"), m)   # leg stubs just under the belly
     if "tail_tip" in P:   # below the belly only the tail can be bird (a branch crossing under it is not): keep a corridor out to the tail tip
         tt = A(P["tail_tip"]); ys, xs = np.nonzero(m); c0 = np.array([xs.mean(), ys.mean()]); v = tt - c0; L2 = max(1e-6, v @ v)
