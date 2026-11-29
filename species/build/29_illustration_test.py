@@ -38,7 +38,7 @@ for g in GROUPS:
     for sci in [s for s, v in FS.items() if v["cat"] == g and s in COV]:
         r = api(generator="categorymembers", gcmtitle=f"Category:{sci} (illustrations)", gcmtype="file", gcmlimit=40, prop="imageinfo", iiprop="url|extmetadata|mime", iiurlwidth=1000); time.sleep(.6)
         L = []
-        for pg in r["query"].get("pages", []):
+        for pg in r.get("query", {}).get("pages", []):
             ii = (pg.get("imageinfo") or [{}])[0]; em = ii.get("extmetadata", {})
             if ii.get("mime") not in ("image/jpeg", "image/png", "image/tiff", "image/gif"): continue
             lic = strip(em.get("LicenseShortName", {}).get("value")); L.append({"sci": sci, "title": pg["title"], "thumb": ii.get("thumburl"), "page": ii.get("descriptionurl"),
