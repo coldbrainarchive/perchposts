@@ -11,6 +11,7 @@
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often' }, ls.get('sim_cfg', {}));
   const saveCfg = () => ls.set('sim_cfg', cfg);
+  window.__simWalk = 0.12;   // walking speed, km/s (flying is 0.35)
 
   // ---------- the fake server (ported from worker.js /hunt/*) ----------
   let LAND_ROWS = null; const LAND_ROW = new Map();
@@ -35,21 +36,21 @@
   const km = (a, b) => { const d = Math.sin((b[0] - a[0]) * R / 2) ** 2 + Math.cos(a[0] * R) * Math.cos(b[0] * R) * Math.sin((b[1] - a[1]) * R / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(d))); };
   const fTurn = f => { if (f._T == null) { let d = ((f.b1 - f.b0) % 6.283185307) + 6.283185307; d = (d % 6.283185307); if (d > Math.PI) d -= 6.283185307; f._s = d < 0 ? -1 : 1; f._T = Math.abs(d) / TURN; } return f; };
   const fOff = (f, u) => { fTurn(f); const T = f._T, s = f._s, ut = Math.min(u, T), bt = f.b0 + s * TURN * ut; let x = 0, y = 0;
-    if (T > 0) { const k = SPEED / (s * TURN); x = k * (Math.cos(f.b0) - Math.cos(bt)); y = k * (Math.sin(bt) - Math.sin(f.b0)); }
-    if (u > T) { x += SPEED * (u - T) * Math.sin(f.b1); y += SPEED * (u - T) * Math.cos(f.b1); }
+    const V = f.v || SPEED; if (T > 0) { const k = V / (s * TURN); x = k * (Math.cos(f.b0) - Math.cos(bt)); y = k * (Math.sin(bt) - Math.sin(f.b0)); }
+    if (u > T) { x += V * (u - T) * Math.sin(f.b1); y += V * (u - T) * Math.cos(f.b1); }
     return [x, y, u < T ? bt : f.b1]; };
   const flyAt = (f, t) => { if (!f) return null; if (f.b0 == null || f.b1 == null) return f.to || f.from;
     const o = fOff(f, Math.max(0, Math.min(t, f.arrive) - f.depart) / 1000), la = Math.max(-84, Math.min(84, f.from[0] + o[1] / 111.2));
     return [la, ((f.from[1] + o[0] / (111.2 * Math.cos(f.from[0] * Math.PI / 180)) + 540) % 360) - 180]; };
   const headAt = (f, t) => f && f.b0 != null && f.b1 != null ? fOff(f, Math.max(0, Math.min(t, f.arrive) - f.depart) / 1000)[2] : null;
   const flyFor = T => (T + 14 / SPEED) * 1000;
-  const flight = b => b && { from: [b.from_lat, b.from_lng], to: [b.to_lat, b.to_lng], b0: b.brg0 ?? null, b1: b.brg1 ?? null, depart: b.depart_at, arrive: b.arrive_at };
+  const flight = b => b && { from: [b.from_lat, b.from_lng], to: [b.to_lat, b.to_lng], b0: b.brg0 ?? null, b1: b.brg1 ?? null, depart: b.depart_at, arrive: b.arrive_at, ...(b.v ? { v: b.v } : {}) };
   const posAt = (b, t) => b ? flyAt(flight(b), t) : null;
   const homeFor = body => { const tz = String(body.tz || ''), z = window.SIM_TZ_HOME[tz] || window.SIM_TZ_HOME[window.SIM_TZ_ALIAS[tz]];
     const h = z || (Number.isFinite(+body.lat) && body.lat != null ? [+body.lat, +body.lng] : [53.35, -6.26]); return [h[0] + 0.006, h[1] + 0.004]; };
   let S = ls.get('sim_hunt', null) || { me: null, worms: [], balance: 25 };
   const save = () => ls.set('sim_hunt', { me: S.me, worms: S.worms.filter(w => w.gone_at > Date.now()), balance: S.balance });
-  const segKm = b => b && b.brg0 != null ? SPEED * Math.max(0, Math.min(Date.now(), b.arrive_at) - b.depart_at) / 1000 : 0;
+  const segKm = b => b && b.brg0 != null ? (b.v || SPEED) * Math.max(0, Math.min(Date.now(), b.arrive_at) - b.depart_at) / 1000 : 0;
   const stats = now => { const me = S.me; if (!me) return null; const p = posAt(me, now); let tz = null, best = 1e9;
     for (const z in window.SIM_TZ_HOME) { const d = km(p, window.SIM_TZ_HOME[z]); if (d < best) { best = d; tz = z; } }
     return { flown: Math.round(((me.flown || 0) + segKm(me)) * 1000) / 1000, home: me.home_lat != null ? [me.home_lat, me.home_lng] : null, tz, cc: window.SIM_TZ_CC[tz] || null }; };
@@ -84,13 +85,15 @@
     const tapT = Number(body.t), at = Number.isFinite(tapT) && tapT <= now + 3000 && now - tapT < 10000 && tapT >= me.depart_at ? Math.round(tapT) : now;
     if (Number.isFinite(tapT) && tapT < me.depart_at && (path === '/hunt/fly' || (path === '/hunt/pause' && !body.leaving))) return [200, { now, stale: true, me: flight(me) }];
     if (path === '/hunt/pause') { const f0 = flight(me), h = headAt(f0, at) ?? me.brg1 ?? 0, p = posAt(me, at);
-      me.flown = (me.flown || 0) + segKm(me); me.from_lat = me.to_lat = p[0]; me.from_lng = me.to_lng = p[1]; me.brg0 = me.brg1 = h; me.depart_at = me.arrive_at = now; save();
+      me.flown = (me.flown || 0) + segKm(me); me.from_lat = me.to_lat = p[0]; me.from_lng = me.to_lng = p[1]; me.brg0 = me.brg1 = h; me.depart_at = me.arrive_at = now; delete me.v; save();
       return [200, { now, me: { from: p, to: p, b0: h, b1: h, depart: now, arrive: now }, st: stats(now) }]; }
     if (path === '/hunt/fly') { const brg = +body.brg; if (!Number.isFinite(brg) || Math.abs(brg) > 100) return [400, { error: 'Bad heading' }];
-      const f0 = flight(me), p = posAt(me, at), h = at < me.arrive_at ? headAt(f0, at) : null;
-      const f = fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: at }); f.arrive = at + Math.round(flyFor(f._T));
-      me.flown = (me.flown || 0) + segKm(me); Object.assign(me, { from_lat: p[0], from_lng: p[1], to_lat: p[0], to_lng: p[1], brg0: f.b0, brg1: f.b1, depart_at: at, arrive_at: f.arrive }); save();
-      return [200, { now, me: { from: p, to: p, b0: f.b0, b1: f.b1, depart: at, arrive: f.arrive } }]; }
+      const f0 = flight(me), p = posAt(me, at), h = at < me.arrive_at ? headAt(f0, at) : null, wv = +body.walk > 0 && +body.walk < 0.3 ? +body.walk : 0;
+      const f = wv ? { from: p, to: p, b0: brg, b1: brg, depart: at, v: wv, arrive: at + Math.round(Math.min(20, Math.max(0, +body.dist || 0)) / wv * 1000) }   // walking: straight to the tapped spot, then stops
+        : fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: at });
+      if (!wv) f.arrive = at + Math.round(flyFor(f._T));
+      me.flown = (me.flown || 0) + segKm(me); Object.assign(me, { from_lat: p[0], from_lng: p[1], to_lat: p[0], to_lng: p[1], brg0: f.b0, brg1: f.b1, depart_at: at, arrive_at: f.arrive }); if (wv) me.v = wv; else delete me.v; save();
+      return [200, { now, me: { from: p, to: p, b0: f.b0, b1: f.b1, depart: at, arrive: f.arrive, ...(wv ? { v: wv } : {}) } }]; }
     if (path === '/hunt/eat') { if (S.balance < 1) return [409, { none: true, balance: 0 }]; S.balance--; save(); return [200, { ok: true, balance: S.balance }]; }
     if (path === '/hunt/drown') { const h = [me.home_lat, me.home_lng], b = me.brg1 ?? 0;
       Object.assign(me, { from_lat: h[0], from_lng: h[1], to_lat: h[0], to_lng: h[1], brg0: b, brg1: b, depart_at: now, arrive_at: now }); S.balance = 0; save();
@@ -184,7 +187,7 @@
     const e = birdNow(); if (!e) return false; const { m, mesh } = e;
     const tn = performance.now(), dt = Math.min(.1, lastT ? (tn - lastT) / 1000 : .016); lastT = tn;
     const span = ps.span, bk = ps.bk || 0, ab = Math.abs(bk), lift = ps.lift || 0;
-    const want = span < .5 ? 1 : 0; foldS += Math.sign(want - foldS) * Math.min(Math.abs(want - foldS), dt / .5);   // wings fold / open over half a second
+    const walk = !!ps.walk, want = span < .5 ? 1 : 0; foldS += Math.sign(want - foldS) * Math.min(Math.abs(want - foldS), dt / .5);   // wings fold / open over half a second
     const fold = foldS * foldS * (3 - 2 * foldS);
     const flapA = Math.max(.45, Math.min(1, 1 - (1 - Math.min(1, span)) / .45 * .55));   // the game's span (1 down .. .55 up) -> wing length 1 .. .45
     const sweep = -.24 * lift;
@@ -197,7 +200,8 @@
     sx2.globalCompositeOperation = 'copy'; sx2.drawImage(glc, 0, 0); sx2.globalCompositeOperation = 'source-in'; sx2.fillStyle = '#000'; sx2.fillRect(0, 0, GS, GS); sx2.globalCompositeOperation = 'source-over';
     const so = (8 - 7 * sw) * s * (1 + 0.12 * lift) * cfg.size;
     c.save(); c.globalAlpha = alpha * .3; c.translate(x + so * .4, y + so); c.rotate(a + Math.PI / 2); c.drawImage(sil, -side / 2, -side / 2, side, side); c.restore();
-    c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a + Math.PI / 2); c.drawImage(glc, -side / 2, -side / 2, side, side); c.restore();
+    const wph = tn / 1000 * 2 * Math.PI * 2.6, wob = walk ? .07 * Math.sin(wph) : 0, wsc = walk ? 1 + .025 * Math.abs(Math.cos(wph)) : 1;   // walking: a waddle side to side, a little bob each step
+    c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a + Math.PI / 2 + wob); c.scale(wsc, wsc); c.drawImage(glc, -side / 2, -side / 2, side, side); c.restore();
     return true; };
 
   // your bird in its nest: the side picture (legs cut off at the belly) sitting down in the sticks, the nest's front rim
@@ -222,6 +226,7 @@
   const css = `.sim-btn{position:fixed;left:10px;top:50%;z-index:99999;font:700 12px -apple-system,system-ui,sans-serif;background:rgba(22,25,32,.92);color:#e6ecf2;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;letter-spacing:.04em}
 .sim-nest{position:fixed;left:10px;top:calc(50% + 46px);z-index:99999;font:700 12px -apple-system,system-ui,sans-serif;background:rgba(22,25,32,.92);color:#fcd34d;border:1px solid rgba(252,211,77,.35);border-radius:10px;padding:8px 10px;display:none}
 body.hunting .sim-nest{display:block}
+.sim-land{top:calc(50% + 92px);color:#7dd3fc;border-color:rgba(125,211,252,.35)}
 .sim-p{position:fixed;left:10px;top:max(64px,env(safe-area-inset-top));max-height:calc(100dvh - 80px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;z-index:99999;width:min(300px,calc(100vw - 20px));background:#161920;color:#e6ecf2;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;font:13px -apple-system,system-ui,sans-serif;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .sim-p.on{display:block}.sim-p h4{margin:2px 2px 8px;font-size:12px;color:#9aa6b2;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .sim-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.sim-g button{background:#1f2430;border:2px solid transparent;border-radius:10px;padding:4px;color:#e6ecf2;font:600 10.5px -apple-system,system-ui,sans-serif}
@@ -234,6 +239,10 @@ body.hunting .sim-nest{display:block}
     const p = document.createElement('div'); p.className = 'sim-p'; document.body.appendChild(p);
     const nb = document.createElement('button'); nb.className = 'sim-nest'; nb.textContent = 'Nest'; document.body.appendChild(nb);
     nb.onclick = () => { if (window.__simLeave) window.__simLeave(); };
+    const lb = document.createElement('button'); lb.className = 'sim-nest sim-land'; lb.textContent = 'Land'; document.body.appendChild(lb);
+    lb.onclick = () => { const C = window.__simCtl; if (!C) return; if (C.state().landed) C.fly(); else C.land(); setTimeout(upd, 50); };
+    const upd = () => { const C = window.__simCtl; if (C) { const st = C.state(); const t = st.landed ? 'Fly' : 'Land'; if (lb.textContent !== t) lb.textContent = t; } };
+    setInterval(upd, 250);
     const draw = () => {
       p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
       const g = p.querySelector('.sim-g');
@@ -248,7 +257,7 @@ body.hunting .sim-nest{display:block}
     const eat = e => { if (performance.now() < swallow && !p.contains(e.target) && e.target !== b) { e.stopPropagation(); e.preventDefault(); } };
     for (const ev of ['pointerdown', 'touchstart', 'mousedown']) document.addEventListener(ev, outside, { capture: true, passive: false });
     for (const ev of ['pointermove', 'pointerup', 'touchmove', 'touchend', 'mouseup', 'click']) document.addEventListener(ev, eat, { capture: true, passive: false });
-    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'click', 'wheel']) for (const el of [b, p, nb]) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'click', 'wheel']) for (const el of [b, p, nb, lb]) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

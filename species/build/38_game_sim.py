@@ -66,6 +66,15 @@ rep("    function drawSleeper(x, y, a, cl, k, t, seed, zs, alpha, name) {\n", " 
 rep("    function drawNest(x, y, k, alpha) {\n", "    window.__simNestFront = (x, y, k) => drawNest(x, y, k);   // SIM: the nest again, for its front rim over the sitting bird\n    function drawNest(x, y, k, alpha) {\n")
 rep("    function leave(keep) {\n", "    window.__simLeave = () => leave();   // SIM: the Nest button\n    function leave(keep) {\n")
 rep("    function drawBird(x, y, a, name, s, alpha, swoop, ps, colIn) {\n", "    function drawBird(x, y, a, name, s, alpha, swoop, ps, colIn) {\n      if (window.__simDraw && name === myName() && window.__simDraw(cx, x, y, a, s, alpha, swoop, ps)) return;   // SIM: your bird = the new picture bird\n")
+# walking (sim test of a later mechanic): each trip can carry its own speed (f.v); a tap while landed walks there instead
+# of taking off; the walking bird is drawn with folded wings and a waddle
+rep("if (T > 0) { const k = SPEED / (s * TURN);", "const V = f.v || SPEED; if (T > 0) { const k = V / (s * TURN);")
+rep("if (u > T) { x += SPEED * (u - T) * Math.sin(f.b1); y += SPEED * (u - T) * Math.cos(f.b1); }\n      return [x, y, u < T ? bt : f.b1]; };\n    const flyAt", "if (u > T) { x += V * (u - T) * Math.sin(f.b1); y += V * (u - T) * Math.cos(f.b1); }\n      return [x, y, u < T ? bt : f.b1]; };\n    const flyAt")
+rep("      const go = () => { landed = false; flyDir(bearing(p, [g.lat, g.lng])); target = { lat: g.lat, lng: g.lng, t0: performance.now() }; };\n",
+    "      if (landed && window.__simWalk) { const t = srv(), brg = bearing(p, [g.lat, g.lng]), v = window.__simWalk, f = { from: p, to: p, b0: brg, b1: brg, depart: t, v }; f.arrive = t + km(p, [g.lat, g.lng]) / v * 1000; me = f; flySent = Date.now(); flyWait++;   // SIM: walk there\n        sendQ(() => api('/hunt/fly', { brg, t, walk: v, dist: km(p, [g.lat, g.lng]) })).then(x => { flyWait = Math.max(0, flyWait - 1); if (x.s === 200 && x.j.me && !x.j.stale && on && flyWait === 0) setMe(x.j.me, 'fly'); }); return; }\n      const go = () => { landed = false; flyDir(bearing(p, [g.lat, g.lng])); target = { lat: g.lat, lng: g.lng, t0: performance.now() }; };\n")
+rep("          else drawBird(s.x, s.y, ang, mine, 1, 1, swoop, pose('@me', moving, bankAt(me, now), dt)); } }",
+    "          else if (landed && moving) drawBird(s.x, s.y, ang, mine, 1.25, 1, 1, { span: 0.32, bk: 0, lift: 0, walk: 1 });   // SIM: walking\n          else drawBird(s.x, s.y, ang, mine, 1, 1, swoop, pose('@me', moving, bankAt(me, now), dt)); } }")
+rep("    function landNow(quiet) {\n", "    window.__simCtl = { state: () => ({ on, landed, moving: !!(me && srv() < me.arrive) }), land: () => { if (on && !landed && me) landNow(); }, fly: () => { if (on && landed && me) { const t = srv(), h = headAt(me, t); landed = false; me = { ...me, arrive: Math.min(me.arrive, t) }; flyDir(h != null ? h : (me.b1 ?? 0)); } } };   // SIM: Land / Fly button\n    function landNow(quiet) {\n")
 open(os.path.join(G, "globe-page.js"), "w").write(pg)
 ix = open(os.path.join(SRC, "index.html")).read()
 a = '<script src="/globe/globe.gl-2.46.2-pp1.min.js"></script>'; assert ix.count(a) == 1
