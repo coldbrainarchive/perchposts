@@ -21,7 +21,13 @@ PROMPT = {
   "top":  "Create a realistic, photo-quality image of this exact species, a {name} ({sci}), as an adult, seen from directly above "
           "(top-down, looking straight down at its back): flying, both wings fully spread out to the sides, tail spread, head pointing to the "
           "top of the image, the whole bird in frame including both wing tips and the tail. Use the image only to get the species' true "
-          "colours, markings and proportions right. " + WHITE}
+          "colours, markings and proportions right. " + WHITE,
+  "topwalk": "Create a realistic, photo-quality image of this exact species, a {name} ({sci}), as an adult, seen from directly above "
+          "(top-down, looking straight down at its back): walking on the ground, wings (or flippers) held folded against the body, head pointing "
+          "to the top of the image, the whole bird in frame. Only the bird's back and upperparts are visible. Use the image only to get the "
+          "species' true colours, markings and proportions right. " + WHITE}
+BACK = (" It must be seen from ABOVE: the camera looks down on the bird's back, so the back, rump and upper wing surfaces face the viewer. "
+        "The belly, the underside of the wings and the legs and feet must NOT be visible (legs tucked away out of sight).")
 def part(path):
     mt = "image/png" if path.endswith(".png") else "image/jpeg"
     return {"inline_data": {"mime_type": mt, "data": base64.b64encode(open(path, "rb").read()).decode()}}
@@ -29,7 +35,9 @@ meta = json.load(open(f"{OUT}/meta.json")) if os.path.exists(f"{OUT}/meta.json")
 def gen(job):
     b, view = job; path = f"{OUT}/{slug(b['cat'])}__{view}.png"
     if os.path.exists(path): return
-    parts = [part(b["photo"])] + ([part(STYLE)] if view == "side" else []) + [{"text": PROMPT[view].format(name=b["name"], sci=b["sci"])}]
+    pk = "topwalk" if view == "top" and b.get("top_mode") == "walk" else view
+    txt = PROMPT[pk].format(name=b["name"], sci=b["sci"]) + (BACK if pk == "top" else "") + (" " + b["extra_" + view] if b.get("extra_" + view) else "")
+    parts = [part(b["photo"])] + ([part(STYLE)] if view == "side" else []) + [{"text": txt}]
     body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "16:9" if view == "side" else "1:1"}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent", data=json.dumps(body).encode(),
                                  headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
@@ -46,7 +54,7 @@ def gen(job):
     if not img: print(b["cat"], view, "no image:", json.dumps(r)[:200], flush=True); return
     open(path, "wb").write(base64.b64decode(img))
     with lock:
-        meta.setdefault(b["cat"], {"name": b["name"], "sci": b["sci"], "photo": b["photo"]})[view] = {"file": path, "model": MODEL, "usage": r.get("usageMetadata", {})}
+        meta.setdefault(b["cat"], {"name": b["name"], "sci": b["sci"], "photo": b["photo"]})[view] = {"file": path, "model": MODEL, "prompt": pk, "usage": r.get("usageMetadata", {})}
         tok[0] += r.get("usageMetadata", {}).get("candidatesTokenCount", 0); json.dump(meta, open(f"{OUT}/meta.json", "w"), indent=1)
     print("ok", path, flush=True)
 jobs = [(b, v) for b in BIRDS for v in ("side", "top")]
