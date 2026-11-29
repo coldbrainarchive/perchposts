@@ -35,7 +35,7 @@ for c in CATS:
         while l > 0 and r[l - 1]: l -= 1
         while g < FW - 1 and r[g + 1]: g += 1
         th.append((g - l) / 2)
-    m["cx"] = float(cxm); m["tailHalf"] = float(np.percentile(th, 80)) if th else 0.0
+    m["cx"] = float(cxm); m["tailHalf"] = float(max(th)) if th else 0.0
     tk = 600 / max(FW, FH); fim = full.resize((round(FW * tk), round(FH * tk)), Image.LANCZOS)
     bd["morph"] = {"src": png(fim), "W": FW, "H": FH, "tailY": RT.get("tail_tip", {}).get("y", 1) * FH, **m}
     birds.append(bd)
@@ -94,7 +94,8 @@ function makeMesh(m, img) {
     const x = i / NX * W, y = j / NY * H; pos[2 * v] = x; pos[2 * v + 1] = y; uv[2 * v] = i / NX; uv[2 * v + 1] = j / NY;
     for (const g of wings) { const u = (x - g.F[0]) * g.nx + (y - g.F[1]) * g.ny; if (u <= -R * .3) continue;
       // tail = a fan behind the armpits: half-width grows from the armpit's distance to the tail's own spread at its end
-      const f = Math.min(1, Math.max(0, (y - g.B[1]) / Math.max(1, m.tailY - g.B[1]))), half = Math.abs(g.B[0] - m.cx) + (Math.max(m.tailHalf, Math.abs(g.B[0] - m.cx)) - Math.abs(g.B[0] - m.cx)) * f;
+      // the body tapers out behind the armpits to take in the whole tail (reaches the tail's full spread a third of the way back)
+      const f = Math.min(1, Math.max(0, (y - g.B[1]) / Math.max(1, m.tailY - g.B[1]))), base = Math.abs(g.B[0] - m.cx), half = base + (Math.max(m.tailHalf * 1.12 + R * .2, base) - base) * sstep(0, .35, f);
       const inTail = sstep(0, D * .5, y - g.B[1]) * (1 - sstep(half - R * .2, half + R * .4, Math.abs(x - m.cx)));
       const w = sstep(-R * .3, R, u) * (1 - inTail);
       // folding uses a sharp edge instead (a soft one would smear as it turns); the thin in-between strip fades out
@@ -166,9 +167,8 @@ const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i
       if (view === "morph") {
         const M = b.morph, km = Math.min(b.w, b.h) && (b.w * k) / M.W, mox = Wc / 2 - M.W * km / 2, moy = Wc / 2 - M.H * km / 2 + bob;
         drawMesh(c.mesh, mox, moy, km, sd => { const G = c.mesh.wings[sd < 0 ? 0 : 1], a0 = Math.atan2(G.ey, G.ex);
-          let d = Math.atan2(1, sd * .3) - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;   // folded: tip points back along the body, a little outward
-          const body = c.mesh.bodyLen, sAf = Math.min(.55, body * .75 / G.len);   // folded wing no longer than ~3/4 of the body (no crossing past the tail)
-          return { th: -sweep * sd * (1 - fold) + d * fold, sA: (1 + (sx - 1) * (1 - fold)) * (1 - (1 - sAf) * fold), sB: 1 - .7 * fold }; }, fold);
+          let d = Math.atan2(1, sd * .04) - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;   // folded: tip points back along the body, a little outward
+          return { th: -sweep * sd * (1 - fold) + d * fold, sA: 1 + (sx - 1) * (1 - fold), sB: 1 - .5 * fold }; }, fold);   // folded: full length, swung back
         const sh = c.sh || (c.sh = document.createElement("canvas")); sh.width = Wc; sh.height = Wc; const sc = sh.getContext("2d");
         sc.drawImage(glc, 0, 0); sc.globalCompositeOperation = "source-in"; sc.fillStyle = "#000"; sc.fillRect(0, 0, Wc, Wc); sc.globalCompositeOperation = "source-over";
         ctx.save(); ctx.shadowColor = "rgba(0,0,0," + (.38 - .1 * alt) + ")"; ctx.shadowBlur = 6 + 10 * alt; ctx.shadowOffsetX = 10000 + 26 * alt; ctx.shadowOffsetY = 34 * alt; ctx.drawImage(sh, -10000, 0); ctx.restore();
