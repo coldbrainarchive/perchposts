@@ -48,12 +48,13 @@ def joined(m, eye):   # the body piece plus the head piece; if they came apart (
     im = Image.new("L", (W, H), 0); ImageDraw.Draw(im).line([tuple(map(float, hs[i])), tuple(map(float, bs[j]))], fill=255, width=9)
     return body | head | (np.asarray(im) > 127)
 
-def smooth_belly(m, breast):
+def smooth_belly(m, breast, belly=None):
     # the underside from the breast back to the rear is one smooth outward curve: fill any dent up to the curve that
     # hugs the lowest points (the smallest bulging-down curve over the bottom edge, column by column)
     ys, xs = np.nonzero(m)
     if not len(xs): return m
-    cols = range(int(xs.min()), int(min(breast[0], xs.max())) + 1); pts = []
+    end = breast[0] if belly is None or breast[0] <= belly[0] else belly[0] + (breast[0] - belly[0]) * .5   # tail to mid-belly (long necks hang in front)
+    cols = range(int(xs.min()), int(min(end, xs.max())) + 1); pts = []
     for x in cols:
         c = np.nonzero(m[:, x])[0]
         if len(c): pts.append((x, c.max()))
@@ -64,8 +65,8 @@ def smooth_belly(m, breast):
         hull.append(q)
     hx = np.array([q[0] for q in hull], float); hy = np.array([q[1] for q in hull], float); out = m.copy()
     for x, yb in pts:
-        y = int(np.interp(x, hx, hy)); top = np.nonzero(m[:, x])[0].min()
-        out[top:y + 1, x] = True   # fill the column down to the curve (keeps the column's own top)
+        y = int(np.interp(x, hx, hy))
+        out[yb:y + 1, x] = True   # fill only BELOW the body's own lower edge (never gaps inside a column, e.g. a flamingo's S-neck)
     return out
 
 DIRS = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]   # N NE E SE S SW W NW (clockwise)
@@ -116,15 +117,19 @@ def side_group(g, prob, P):
     # cut the legs off: below the belly, near the leg line
     belly = A(P["belly"]); legs = None
     swim = sum(1 for k in SH[g]["used"] if BYK.get(k, {}).get("pose") == "swimming") >= len(SH[g]["used"]) / 2   # mostly photographed on the water: no legs
+    if "leg_top" in P and "foot" not in P and not swim:
+        lt = A(P["leg_top"]); band = (prob >= .5) & (np.abs(gx - lt[0]) < 14) & (gy > lt[1])
+        if band.any(): yy = np.nonzero(band)[0].max(); xx = np.nonzero(band[yy])[0].mean(); P = {**P, "foot": {"x": float(xx), "y": float(yy)}}
     if "leg_top" in P and "foot" in P and not swim:
-        lt, ft = A(P["leg_top"]), A(P["foot"]); legs = [r1(lt), r1(ft)]
+        lt, ft = A(P["leg_top"]), A(P["foot"]); L_ = np.linalg.norm(ft - lt); ft = np.array([lt[0] + np.clip(ft[0] - lt[0], -.15 * L_, .15 * L_), lt[1] + np.sqrt(max(1, L_ ** 2 - np.clip(ft[0] - lt[0], -.15 * L_, .15 * L_) ** 2))])   # standing legs: nearly straight down (a walking photo shouldn't give a slanted leg)
+        legs = [r1(lt), r1(ft)]
     # clean off leg and perch stragglers BELOW the belly only (cleaning everything would cut thin necks: storks, cranes, flamingos)
     # (only thin strands go — a box cut here bit notches out of low-slung bellies)
     low = gy > belly[1] + 2; core = np.where(low, morph(core, 9, "open"), core)
     if legs: core &= ~(gy > max(legs[0][1], legs[1][1]) - 1)   # below the feet is perch (posts, branches), never bird
     elif not swim: core &= ~(gy > belly[1] + 3)   # feet hidden: nothing below the lowest point of the belly is bird either
     core = joined(core, eye)
-    core = smooth_belly(core, A(P["breast"]) if "breast" in P else eye)
+    core = smooth_belly(core, A(P["breast"]) if "breast" in P else eye, belly)
     # tail: from the rump (furthest body point toward the median tail tip) out to the tail tip
     ys, xs = np.nonzero(core); cen = np.array([xs.mean(), ys.mean()])
     tt = A(P["tail_tip"]) if "tail_tip" in P else None
@@ -137,7 +142,8 @@ def side_group(g, prob, P):
         pts = np.stack([xs, ys], 1) - cen; proj = pts @ tdir; rump = cen + tdir * proj.max()
         base = rump - tdir * 14
         cutp = (np.stack([gx, gy], -1) - cen) @ tdir > (base - cen) @ tdir + 2
-        core = morph(core & ~(cutp & (np.abs((np.stack([gx, gy], -1) - base) @ tn) < 70)), 7, "close")
+        core = core & ~(cutp & (np.abs((np.stack([gx, gy], -1) - base) @ tn) < 70))
+        near = np.hypot(gx - base[0], gy - base[1]) < 35; core = np.where(near, morph(core, 7, "close"), core)   # round the cut only near the tail base (elsewhere it would glue a flamingo's neck to its chest)
         a_, b_ = thickness(core, base - tdir * 2, tn, 60); bw = max(8.0, float(a_ + b_)); bc = base + tn * (a_ - b_) / 2
         L = np.linalg.norm(tt - bc); ew = max(5.0, min(bw * .6, 7 + L * .14))
         tail = {"base": r1(bc), "tip": r1(tt), "bw": round(bw, 1), "ew": round(float(ew), 1)}
