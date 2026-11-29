@@ -1,6 +1,6 @@
 # Run 5c: bill and tail SHAPES (AVONET has lengths but not shapes), from family / genus rules.
 # Adds to species/out/species_shape.json:
-#   bt = bill type: cone (default), hook, parrot, duck, spatula, bent, pouch;  bc = curve (+ down, - up, fraction of bill length)
+#   bt = bill type: cone (default), hook, parrot, duck, spatula, bent, pouch, shoe (shoebill);  bc = curve (+ down, - up, fraction of bill length)
 #   tt = tail type: round (default), fork, wedge, cocked, fan, streamers, racket;  tf = how strong (fork depth, streamer share)
 # First match wins: species, then genus, then family. Run after 24_species_proportions.py.
 import json
@@ -18,7 +18,7 @@ BILL_GENUS = {   # (type, curve)
 BILL_FAMILY = {
     "Threskiornithidae": ("cone", .3), "Phoeniculidae": ("cone", .35), "Nectariniidae": ("cone", .18), "Meliphagidae": ("cone", .06), "Certhiidae": ("cone", .15), "Upupidae": ("cone", .12),
     "Dendrocolaptidae": ("cone", .06), "Promeropidae": ("cone", .2), "Bucerotidae": ("cone", .15), "Bucorvidae": ("cone", .15), "Ramphastidae": ("cone", .08),
-    "Phoenicopteridae": ("bent", 0), "Pelecanidae": ("pouch", 0), "Anatidae": ("duck", 0), "Anhimidae": ("hook", 0),
+    "Phoenicopteridae": ("bent", 0), "Pelecanidae": ("pouch", 0), "Balaenicipitidae": ("shoe", 0), "Anatidae": ("duck", 0), "Anhimidae": ("hook", 0),
     **{f: ("parrot", 0) for f in ["Psittacidae", "Psittaculidae", "Cacatuidae", "Strigopidae", "Nestoridae", "Psittrichasiidae"]},
     **{f: ("hook", 0) for f in ["Accipitridae", "Falconidae", "Cathartidae", "Sagittariidae", "Pandionidae", "Strigidae", "Tytonidae", "Laniidae", "Vangidae",
                                 "Procellariidae", "Diomedeidae", "Hydrobatidae", "Oceanitidae", "Phalacrocoracidae", "Fregatidae", "Stercorariidae", "Malaconotidae",

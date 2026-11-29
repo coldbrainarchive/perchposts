@@ -20,8 +20,11 @@ PARTS = ["crown", "face", "throat", "neck", "back", "breast", "belly", "wing", "
 MARKS = ["stripe", "mask", "chinstrap", "cheek", "ear", "brow", "bib", "ring", "gorget", "crest", "speculum", "wingbar", "barring",
          "streaks", "scallop", "checker", "rumpband", "primaries", "blackflight", "eyeskin", "beaktip", "lowerbill", "vent", "gullspot", "hackles", "disk", "plumes"]
 HEX = {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+FEATS = ["crest_spike", "crest_shaggy", "crest_fan", "crest_curved", "crown_bristles", "topknot", "ear_tufts", "nape_plumes",
+         "comb", "wattle", "snood", "helmet", "casque", "bill_knob", "bill_bands", "pouch", "throat_sac", "ruff",
+         "train", "long_tail", "lyre_tail", "back_plumes", "flank_plumes"]
 SCHEMA = {"type": "object", "additionalProperties": False,
-  "required": ["photo_sex", "sexes_alike", "sexes_evidence", "colours", "marks", "notes"],
+  "required": ["photo_sex", "sexes_alike", "sexes_evidence", "colours", "marks", "features", "notes"],
   "properties": {
     "photo_sex": {"type": "string", "enum": ["male", "female", "unknown"]},
     "sexes_alike": {"type": "string", "enum": ["alike", "different", "unclear"]},
@@ -29,6 +32,8 @@ SCHEMA = {"type": "object", "additionalProperties": False,
     "colours": {"type": "object", "additionalProperties": False, "required": PARTS, "properties": {p: HEX for p in PARTS}},
     "marks": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["mark", "colour"],
               "properties": {"mark": {"type": "string", "enum": MARKS}, "colour": HEX}}},
+    "features": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["feature", "size", "colour", "colour2"],
+              "properties": {"feature": {"type": "string", "enum": FEATS}, "size": {"type": "string", "enum": ["small", "medium", "large"]}, "colour": HEX, "colour2": HEX}}},
     "notes": {"type": "string"}}}
 
 SYSTEM = """You fill in colour sheets for a bird-drawing program. You are shown one photo of a bird species, the species name, \
@@ -56,6 +61,27 @@ hackles (shaggy neck feathers), disk (owl facial disk), plumes (long display plu
 species; a colour boundary is not a marking. "ring" means a distinct contrasting collar (like a male Mallard's white neck ring),
 never just where two colours meet. Thin eye rings, eyelids and tiny spots are too small for the drawing: leave them
 out. Fewer is better than wrong.
+
+Features: the bird's signature body parts beyond its basic shape, the things a child drawing this species would not leave out.
+Pick only from this list, only ones this species (and the sex in the photo) really has and that are clearly visible on a typical
+adult, with a size (small/medium/large, compared with the bird's head or tail) and colour (colour2 = a second colour, e.g. tips,
+eyespots or bands; repeat colour if none):
+crest_spike (one pointed crest swept back: cardinal, Blue Jay, waxwing); crest_shaggy (ragged tufted crest at the back of the head:
+kingfisher, merganser); crest_fan (upright fan of thin bare shafts with tufted tips: peafowl, Victoria crowned pigeon; colour2 = tips);
+crest_curved (broad feathers rising and curving forward: cockatoo, hoopoe, colour2 = tips); crown_bristles (dense spray of fine stiff
+bristles: crowned cranes); topknot (single drooping plume from the forehead: California quail); ear_tufts (feather "horns": eared
+owls, horned grebe); nape_plumes (long thin plumes trailing from the back of the head: herons, egrets in breeding plumage);
+comb (fleshy comb on the head: junglefowl); wattle (fleshy lobe hanging from the throat or bill base: junglefowl, turkey, cassowary);
+snood (fleshy strand hanging over the bill: turkey); helmet (hard casque on top of the HEAD: cassowary, guineafowl); casque (horn on
+top of the BILL: hornbills); bill_knob (knob at the base of the bill: Mute Swan, curassows); bill_bands (bill clearly in different
+coloured sections: toucans, puffins; colour = middle section, colour2 = tip section); pouch (big throat pouch under the bill:
+pelicans; colour = the pouch); throat_sac (inflatable coloured throat sac: male frigatebird, sage-grouse); ruff (frill or ruff of
+feathers round the head or neck: Ruff, great crested grebe); train (huge train of feathers far past the tail: male peafowl;
+colour2 = eyespots); long_tail (central tail feathers far longer than the body: quetzal, pheasant, golden pheasant);
+lyre_tail (lyre-shaped outer tail feathers: lyrebird); back_plumes (lacy plumes draping from the back over the tail: egrets);
+flank_plumes (cascading plumes from the flanks: birds-of-paradise). Most species have none: an empty list is normal.
+Head features (crests, crest_fan, ear_tufts...) are on the HEAD only: a tail fanned in display is not a feature. Tail streamers of
+terns, swallows and similar are already drawn: not long_tail. Do not list a crest unless the species is known for one. A normal tail is not long_tail; a normal bill is not bill_bands.
 
 photo_sex: which sex the photo shows, from plumage and the photo's caption/file name. sexes_alike: do adult males and females of
 this species look alike (alike), clearly differently coloured or patterned (different), or you can't tell (unclear). Base it on
