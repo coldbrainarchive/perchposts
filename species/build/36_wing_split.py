@@ -44,15 +44,20 @@ for p in sorted(glob.glob(f"{SRC}/*__top.png")):
             fx, fy = RT[f]["x"] * w - CX0, RT[f]["y"] * h - CY0; bx, by = RT[b]["x"] * w - CX0, RT[b]["y"] * h - CY0
             nx, ny = by - fy, -(bx - fx)   # normal of the root line
             if (cx - fx) * nx + (yy.mean() - fy) * ny > 0: nx, ny = -nx, -ny   # point it away from the body's centre
-            out = (xx - fx) * nx + (yy - fy) * ny > 0
-            below = yy > by; far = np.abs(xx - cx) > abs(bx - cx) * 1.6   # under the armpit only far-out pixels are wing (not a fanned tail)
-            return A & out & ~below, (fx, fy)   # nothing behind the armpit is wing (spread tail feathers stay with the body)
-        L, pivL = side_mask("left_front", "left_back", -1); R, pivR = side_mask("right_front", "right_back", 1)
+            dist = ((xx - fx) * nx + (yy - fy) * ny) / max(np.hypot(nx, ny), 1e-6)   # signed distance out from the root line
+            out = dist > 0
+            tty = RT.get("tail_tip", {}).get("y", 1) * h; depth = max(8, (tty - by) * .25)   # trailing edge reaches only a little behind the armpit
+            tail = (yy > by) & ((np.abs(xx - cx) <= abs(bx - cx)) | (yy > by + depth))   # behind the armpit, the centre column is tail/body; the wing's
+            wing = A & out & ~tail                                    # trailing edge further out still belongs to the wing
+            return wing, (fx, fy), wing & (dist <= SH)               # last: the wing's shoulder strip, also kept on the body
+        SH = max(6, w * .03)   # shoulder strip width: the body keeps this much of each wing root, drawn over it, so no gap opens
+        L, pivL, Ls = side_mask("left_front", "left_back", -1); R, pivR, Rs = side_mask("right_front", "right_back", 1)
     else:
         ey0, ey1 = y0 - (y1 - y0) * .2, y1 + (y1 - y0) * .25; ecy = (ey0 + ey1) / 2; ery = (ey1 - ey0) / 2
         inside_body = ((xx - cx) / bh) ** 2 + ((yy - ecy) / ery) ** 2 <= 1
         L = A & wing_zone & ~inside_body & (xx < cx); R = A & wing_zone & ~inside_body & (xx > cx); pivL = (cx - bh, ecy); pivR = (cx + bh, ecy)
-    body = A & ~L & ~R
+        Ls = Rs = np.zeros_like(A)
+    body = (A & ~L & ~R) | Ls | Rs   # body + the wing shoulder strips (covers the seam when the wings move)
     arr = np.asarray(im).copy()
     def piece(mask):
         a = arr.copy(); a[..., 3] = np.where(mask, arr[..., 3], 0); return Image.fromarray(a)
