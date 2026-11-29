@@ -105,13 +105,19 @@ def side_group(g, prob, P):
     # tail: from the rump (furthest body point toward the median tail tip) out to the tail tip
     ys, xs = np.nonzero(core); cen = np.array([xs.mean(), ys.mean()])
     tt = A(P["tail_tip"]) if "tail_tip" in P else None
+    tail = None
     if tt is not None:
+        # the tail is its own part (so each species can have its own tail length): cut the body square at the base of the tail,
+        # round the cut a little, and describe the tail as base centre + width -> tip + end width. Drawn in the body colour as
+        # part of the same filled shape, so body and tail still read as one piece.
         tdir = (tt - cen) / max(1e-6, np.linalg.norm(tt - cen)); tn = np.array([-tdir[1], tdir[0]])
-        proj = (np.stack([xs, ys], 1) - cen) @ tdir; rump = cen + tdir * proj.max()
-        base = rump - tdir * 14; a_, b_ = thickness(core, base, tn, 60); bw = max(8.0, (a_ + b_) * .8); bc = base + tn * (a_ - b_) / 2   # as wide as the rear of the body
+        pts = np.stack([xs, ys], 1) - cen; proj = pts @ tdir; rump = cen + tdir * proj.max()
+        base = rump - tdir * 14
+        cutp = (np.stack([gx, gy], -1) - cen) @ tdir > (base - cen) @ tdir + 2
+        core = morph(core & ~(cutp & (np.abs((np.stack([gx, gy], -1) - base) @ tn) < 70)), 7, "close")
+        a_, b_ = thickness(core, base - tdir * 2, tn, 60); bw = max(8.0, float(a_ + b_)); bc = base + tn * (a_ - b_) / 2
         L = np.linalg.norm(tt - bc); ew = max(5.0, min(bw * .6, 7 + L * .14))
-        tail = [bc + tn * bw / 2, tt + tn * ew / 2 - tdir * ew * .3, tt + tdir * ew * .15, tt - tn * ew / 2 - tdir * ew * .3, bc - tn * bw / 2]
-        core = morph(core | poly_mask(tail), 9, "close")   # blend the join
+        tail = {"base": r1(bc), "tip": r1(tt), "bw": round(bw, 1), "ew": round(float(ew), 1)}
     outline = resample(trace(core), 5)
     # wing: shoulder (a little below the back, behind the breast) -> wing tip; half-width from the body depth
     wing = None
@@ -127,7 +133,7 @@ def side_group(g, prob, P):
                 c = sh + ax * t; top.append(c - nrm * half * prof * .45); bot.append(c + nrm * half * prof)
             wing = [r1(q) for q in top + bot[::-1]]
     return {"view": "side", "outline": [r1(q) for q in outline], "eye": r1(eye), "eye_r": round(float(np.clip(np.linalg.norm(A(P["crown"]) - A(P["throat"])) * .1, 2.2, 6)), 1) if "crown" in P and "throat" in P else 3.5,
-            "beak": {"base": r1(bb), "tip": r1(bt), "depth": round(depth, 1)}, "wing": wing, "legs": legs, "tail_tip": r1(tt) if tt is not None else None}
+            "beak": {"base": r1(bb), "tip": r1(bt), "depth": round(depth, 1)}, "wing": wing, "legs": legs, "tail": tail, "back": r1(A(P["back"])) if "back" in P else None}
 
 def front_group(g, prob, P):
     sym = lambda a, b: (A(P[a]) + A(P[b]) * [-1, 1] + [360, 0]) / 2   # average a point with its mirror partner (canvas centre x = 180)
@@ -148,9 +154,11 @@ def front_group(g, prob, P):
 out = {}
 for g in SH:
     P = PT.get(g) or {}
-    need = ["eye_l", "eye_r", "beak_tip", "belly"] if g in FRONT else ["eye", "beak_tip", "beak_base", "belly"]
+    need = ["eye_l", "eye_r", "beak_tip", "belly"] if g in FRONT else ["eye", "beak_tip", "beak_base"]
     if any(k not in P for k in need): print("skip (missing points):", g); continue
     prob = np.asarray(Image.open(f"species/out/shapes/{slug(g)}.png")).astype(np.float32) / 255
+    if "belly" not in P:   # swimming birds: belly under water -> the lowest point of the shape
+        ys, xs = np.nonzero(prob >= .5); i = np.argmax(ys); P = {**P, "belly": {"x": float(xs[i]), "y": float(ys[i])}}
     out[g] = front_group(g, prob, P) if g in FRONT else side_group(g, prob, P)
 json.dump(out, open("species/out/group_drawings.json", "w"))
 print(len(out), "groups drawn")

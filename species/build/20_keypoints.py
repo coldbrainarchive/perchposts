@@ -83,7 +83,7 @@ for g, r in SH.items():
             if q.get("visible") and 0 <= q["x"] <= 1 and 0 <= q["y"] <= 1: acc[p].append(f(q["x"], q["y"]))
     med = {}
     for p, v in acc.items():
-        if len(v) >= 2:
+        if len(v) >= (1 if r.get("reference") else 2):
             a = np.array(v); m = np.median(a, 0); spread = float(np.median(np.hypot(*(a - m).T)))
             med[p] = {"x": round(float(m[0]), 1), "y": round(float(m[1]), 1), "n": len(v), "spread": round(spread, 1)}
     out[g] = med
