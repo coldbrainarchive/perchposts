@@ -26,7 +26,9 @@ leg_top: where the legs come out of the body. foot: where the foot touches the p
 visible: false if that part is hidden or out of the frame (still give your best guess for x and y)."""
 
 pts = json.load(open(OUTP)) if os.path.exists(OUTP) else {}
-todo = [k for g, r in SH.items() for k in r["used"] if k not in pts]
+OPUS = "species/raw/group_photos/points_opus.json"   # Opus's second opinion (21_opus_recheck.py) wins where it has one
+opus = json.load(open(OPUS)) if os.path.exists(OPUS) else {}
+todo = [k for g, r in SH.items() for k in r["used"] if k not in pts and k not in opus]
 print(len(todo), "photos to mark", flush=True)
 client = anthropic.Anthropic(); lock = threading.Lock(); tok = [0, 0]
 def mark(k):
@@ -48,6 +50,7 @@ with ThreadPoolExecutor(6) as ex:
             print(i + 1, "marked", time.strftime("%H:%M"), flush=True)
 json.dump(pts, open(OUTP, "w"))
 print("marked", len(pts), f"| ~${(tok[0] * .10 + tok[1] * .50) / 1e6:.2f}", flush=True)
+pts = {**pts, **opus}; print(len(opus), "photos use Opus's points", flush=True)
 
 # ── line the points up exactly like the outlines in run 3 (head centre + body centre), then the median per group ──
 HEAD = np.array([255., 95.]); REACH = 95.
