@@ -54,7 +54,7 @@ def smooth_belly(m, breast, belly=None):
     # hugs the lowest points (the smallest bulging-down curve over the bottom edge, column by column)
     ys, xs = np.nonzero(m)
     if not len(xs): return m
-    end = breast[0] if belly is None or breast[0] <= belly[0] else belly[0] + (breast[0] - belly[0]) * .5   # tail to mid-belly (long necks hang in front)
+    end = breast[0] if belly is None or breast[0] <= belly[0] else belly[0] + (breast[0] - belly[0]) * .8   # tail to the front of the belly (long necks hang further forward)
     cols = range(int(xs.min()), int(min(end, xs.max())) + 1); pts = []
     for x in cols:
         c = np.nonzero(m[:, x])[0]
@@ -134,6 +134,7 @@ def side_group(g, prob, P):
     elif not swim: core &= ~(gy > belly[1] + 3)   # feet hidden: nothing below the lowest point of the belly is bird either
     core = joined(core, eye)
     core = smooth_belly(core, A(P["breast"]) if "breast" in P else eye, belly)
+    if "back" in P: core = smooth_belly(core[::-1], A(P["back"]) * [1, -1] + [0, H - 1])[::-1]   # same for the back, tail -> highest point of the back (upside down)
     # tail: from the rump (furthest body point toward the median tail tip) out to the tail tip
     ys, xs = np.nonzero(core); cen = np.array([xs.mean(), ys.mean()])
     tt = A(P["tail_tip"]) if "tail_tip" in P else None
