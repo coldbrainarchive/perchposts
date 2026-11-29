@@ -1,7 +1,7 @@
 # Run 5c: bill and tail SHAPES (AVONET has lengths but not shapes), from family / genus rules.
 # Adds to species/out/species_shape.json:
 #   bt = bill type: cone (default), hook, parrot, duck, spatula, bent, pouch, shoe (shoebill);  bc = curve (+ down, - up, fraction of bill length)
-#   tt = tail type: round (default), fork, wedge, cocked, fan, streamers, racket;  tf = how strong (fork depth, streamer share)
+#   tt = tail type: none (ratites), round (default), fork, wedge, cocked, fan, streamers, racket;  tf = how strong (fork depth, streamer share)
 # First match wins: species, then genus, then family. Run after 24_species_proportions.py.
 import json
 SP = {s["sci"]: s for s in json.load(open("species/out/species.json"))}; FS = json.load(open("species/out/species_shape.json"))
@@ -39,6 +39,7 @@ TAIL_GENUS = {
 TAIL_FAMILY = {
     "Hirundinidae": ("fork", .3), "Fregatidae": ("fork", .5), "Dicruridae": ("fork", .25), "Apodidae": ("fork", .12),
     "Cuculidae": ("wedge", 0), "Picidae": ("wedge", 0), "Coliidae": ("wedge", 0), "Phoeniculidae": ("wedge", 0), "Dendrocolaptidae": ("wedge", 0), "Certhiidae": ("wedge", 0),
+    **{f: ("none", 0) for f in ["Casuariidae", "Dromaiidae", "Struthionidae", "Rheidae", "Apterygidae"]},   # ratites: no visible tail, a rounded rump
     "Troglodytidae": ("cocked", 0), "Rhipiduridae": ("fan", 0), "Phaethontidae": ("streamers", .65), "Momotidae": ("racket", .45),
 }
 def pick(sci, sp_rules, genus_rules, fam_rules, default):
