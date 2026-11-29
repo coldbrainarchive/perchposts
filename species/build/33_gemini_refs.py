@@ -26,6 +26,12 @@ PROMPT = {
           "(top-down, looking straight down at its back): walking on the ground, wings (or flippers) held folded against the body, head pointing "
           "to the top of the image, the whole bird in frame. Only the bird's back and upperparts are visible. Use the image only to get the "
           "species' true colours, markings and proportions right. " + WHITE}
+RULES = {   # learned from the user's reviews (2026-11-29): applied to every image of that view
+  "top": " Level flight: the body flat and straight, both wings fully extended straight out to their full span, not banking or turning, "
+         "not tilted, symmetrical left and right. Match the pose and camera angle of the last image (an approved example).",
+  "side": " A calm, natural resting pose: no display (no inflated throat pouch, no fanned display tail, no raised crest unless the species "
+          "always shows it)."}
+POSE_EX = {"top": "species/raw/gen_refs/gulls__top.png"}   # approved top-down example sent along as the pose to copy
 BACK = (" It must be seen from ABOVE: the camera looks down on the bird's back, so the back, rump and upper wing surfaces face the viewer. "
         "The belly, the underside of the wings and the legs and feet must NOT be visible (legs tucked away out of sight).")
 def part(path):
@@ -36,8 +42,8 @@ def gen(job):
     b, view = job; path = f"{OUT}/{slug(b['cat'])}__{view}.png"
     if os.path.exists(path): return
     pk = "topwalk" if view == "top" and b.get("top_mode") == "walk" else view
-    txt = PROMPT[pk].format(name=b["name"], sci=b["sci"]) + (BACK if pk == "top" else "") + (" " + b["extra_" + view] if b.get("extra_" + view) else "")
-    parts = [part(b["photo"])] + ([part(STYLE)] if view == "side" else []) + [{"text": txt}]
+    txt = PROMPT[pk].format(name=b["name"], sci=b["sci"]) + (BACK if pk == "top" else "") + (RULES[pk] if pk in RULES else "") + (" " + b["extra_" + view] if b.get("extra_" + view) else "")
+    parts = [part(b["photo"])] + ([part(STYLE)] if view == "side" else []) + ([part(POSE_EX[pk])] if pk in POSE_EX and os.path.exists(POSE_EX[pk]) else []) + [{"text": txt}]
     body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "16:9" if view == "side" else "1:1"}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent", data=json.dumps(body).encode(),
                                  headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
