@@ -219,22 +219,25 @@
     c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a + Math.PI / 2 + wob); c.scale(wsc, wsc); c.drawImage(glc, -side / 2, -side / 2, side, side); c.restore();
     return true; };
 
-  // your bird in its nest: the side picture (legs cut off at the belly) sitting down in the sticks, the nest's front rim
-  // over its lower part, breathing slowly, facing the way it was flying
-  const nestImgs = new Map();
+  // your bird in its nest (user's nest photo, split at the rim): back of the nest, then the bird (side picture, legs cut
+  // off), then the near wall over its lower body, so it sits down between the walls. Same size as the flying bird; the
+  // nest is sized to it (bird = 55% of the nest's width). Breathes slowly, faces the way it was flying.
+  const nestImgs = new Map(), img = src => { let im = nestImgs.get(src); if (!im) { im = new Image(); im.src = src; nestImgs.set(src, im); } return im.complete && im.naturalWidth ? im : null; };
+  const nestGeom = (m, k) => { const kf = k / .8, w = 54 * .8 * kf * cfg.size * realK(m) * (m.bodyFrac || .5) * 1.2, NJ = window.SIM_NEST, NW = w / .55, NH = NW * NJ.H / NJ.W;
+    return { w, NW, NH, left: -NJ.rim.cx * NW, top: -NH * .5 }; };
+  const drawNestPart = (c, x, y, g, part, alpha) => { const im = img(window.SIM_NEST[part]); if (!im) return false;
+    c.save(); c.globalAlpha = alpha; c.drawImage(im, x + g.left, y + g.top, g.NW, g.NH); c.restore(); return true; };
+  const nestShadow = (c, x, y, g, alpha) => { c.save(); c.globalAlpha = alpha * .35; c.beginPath(); c.ellipse(x + 2, y + g.top + g.NH * .9, g.NW * .4, g.NH * .13, 0, 0, 7); c.fillStyle = '#000'; c.fill(); c.restore(); };
+  window.__simNestPic = (c, x, y, k, alpha) => { const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird) || window.SIM_BIRDS[0]; if (!window.SIM_NEST || !m) return;
+    const g = nestGeom(m, k); nestShadow(c, x, y, g, alpha); drawNestPart(c, x, y, g, 'back', alpha); drawNestPart(c, x, y, g, 'front', alpha); };
   window.__simNest = (c, x, y, a, k, t, zs, alpha) => {
-    const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird) || window.SIM_BIRDS[0]; if (!m || !m.nest) return false;
-    let im = nestImgs.get(m.cat); if (!im) { im = new Image(); im.src = m.nest.src; nestImgs.set(m.cat, im); } if (!im.complete || !im.naturalWidth) return false;
-    // the same size as the flying bird: its side picture is as long (bill to tail) as the flying bird is head to tail; the
-    // nest grows to match (drawn again, bigger, over the game's own small one)
-    const kf = k / .8, w = 54 * .8 * kf * cfg.size * realK(m) * (m.bodyFrac || .5) * 1.2, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
-    const kn = Math.max(k, w * .5 / 16.2);   // the stick pile ends up a little wider than the bird
-    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; window.__simNestFront(x, y, kn); c.restore(); }
-    const base = y + 3.2 * kn;   // where the belly sits, a little below the nest's middle (down in the cup)
-    c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, base); if (faceR) c.scale(-1, 1); c.scale(1, br);
-    c.drawImage(im, -w / 2, -h, w, h); c.restore();
-    // the front of the nest over the bird's lower part (the nest picture again, clipped to its front half)
-    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.beginPath(); c.rect(x - 40 * kn, y + 0.6 * kn, 80 * kn, 40 * kn); c.clip(); window.__simNestFront(x, y, kn); c.restore(); }
+    const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird) || window.SIM_BIRDS[0]; if (!m || !m.nest || !window.SIM_NEST) return false;
+    const bird = img(m.nest.src); if (!bird || !img(window.SIM_NEST.back) || !img(window.SIM_NEST.front)) return false;
+    const al = alpha == null ? 1 : alpha, g = nestGeom(m, k), w = g.w, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
+    nestShadow(c, x, y, g, al); drawNestPart(c, x, y, g, 'back', al);
+    const bottom = y + g.top + window.SIM_NEST.frontMidY * g.NH + .25 * h;   // the near wall covers about the bottom quarter
+    c.save(); c.globalAlpha = al; c.translate(x, bottom); if (faceR) c.scale(-1, 1); c.scale(1, br); c.drawImage(bird, -w / 2, -h, w, h); c.restore();
+    drawNestPart(c, x, y, g, 'front', al);
     return true; };
 
   // ---------- the Sim panel ----------

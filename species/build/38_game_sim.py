@@ -70,7 +70,16 @@ for c in CATS:
     sk = 360 / max(crop.size); crop = crop.resize((round(crop.size[0] * sk), round(crop.size[1] * sk)), Image.LANCZOS)
     crop.save(os.path.join(G, "simbirds", c + "__nest.png"), optimize=True); m["nest"] = {"src": f"/globe/simbirds/{c}__nest.png", "w": crop.size[0], "h": crop.size[1]}
     birds.append(m)
-open(os.path.join(G, "sim-data.js"), "w").write(lm + "\n" + tz + "\nwindow.SIM_BIRDS = " + json.dumps(birds) + ";\n")
+# the nest (user's photo, cut out and split at the rim by scratchpad nest/nest_cut.py; kept out of the repo): NEST_DIR env
+nest_js = ""
+ND = os.environ.get("NEST_DIR")
+if ND and os.path.exists(os.path.join(ND, "nest.json")):
+    NJ = json.load(open(os.path.join(ND, "nest.json")))
+    for part in ("back", "front"):
+        im = Image.open(os.path.join(ND, f"nest_{part}.png")); k = 600 / im.size[0]
+        im.resize((600, round(im.size[1] * k)), Image.LANCZOS).save(os.path.join(G, "simbirds", f"nest_{part}.png"), optimize=True)
+    nest_js = "window.SIM_NEST = " + json.dumps({**NJ, "back": "/globe/simbirds/nest_back.png", "front": "/globe/simbirds/nest_front.png"}) + ";\n"
+open(os.path.join(G, "sim-data.js"), "w").write(lm + "\n" + tz + "\nwindow.SIM_BIRDS = " + json.dumps(birds) + ";\n" + nest_js)
 shutil.copy(os.path.join(os.path.dirname(__file__), "38_game_sim.js"), os.path.join(G, "sim.js"))
 # 4. the real page, with three small patches
 pg = open(os.path.join(SRC, "globe-page.js")).read()
@@ -79,6 +88,11 @@ def rep(a, b):
     assert pg.count(a) == 1, ("patch target not found once", a[:80]); pg = pg.replace(a, b)
 rep("const tok = () => { try { return localStorage.getItem('auth_token') || ''; } catch (e) { return ''; } };", "const tok = () => window.SIM_TOKEN;   // SIM: a pretend sign-in (the fake server inside the page answers the game)")
 rep("    function drawSleeper(x, y, a, cl, k, t, seed, zs, alpha, name) {\n", "    function drawSleeper(x, y, a, cl, k, t, seed, zs, alpha, name) {\n      if (window.__simNest && name === myName() && window.__simNest(cx, x, y, a, k, t, zs, alpha)) return;   // SIM: your bird sitting in its nest (side picture)\n")
+# with the photo nest, the game's own stick nest isn't drawn under your bird (and it fades out on take-off as the old one did);
+# the sprite box for your nest is made bigger so a big bird's nest isn't cut off
+rep("else if (!tko) intoSprite('me', msz, msz, s.x, s.y, (x, y) => { drawNest(x, y, 0.8 * km2); drawSleeper(", "else if (!tko) intoSprite('me', msz, msz, s.x, s.y, (x, y) => { if (!window.SIM_NEST) drawNest(x, y, 0.8 * km2); drawSleeper(")
+rep("                else { drawNest(x, y, 0.8 * km2, 1 - ez);", "                else { if (window.__simNestPic) window.__simNestPic(cx, x, y, 0.8 * km2, 1 - ez); else drawNest(x, y, 0.8 * km2, 1 - ez);")
+rep("            const msz = 96 * Math.max(0.5, km2);", "            const msz = 96 * Math.max(0.5, km2) * (window.SIM_NEST ? 3 : 1);")
 rep("    function drawNest(x, y, k, alpha) {\n", "    window.__simNestFront = (x, y, k) => drawNest(x, y, k);   // SIM: the nest again, for its front rim over the sitting bird\n    function drawNest(x, y, k, alpha) {\n")
 rep("    function leave(keep) {\n", "    window.__simLeave = () => leave();   // SIM: the Nest button\n    function leave(keep) {\n")
 rep("    function drawBird(x, y, a, name, s, alpha, swoop, ps, colIn) {\n", "    function drawBird(x, y, a, name, s, alpha, swoop, ps, colIn) {\n      if (window.__simDraw && name === myName() && window.__simDraw(cx, x, y, a, s, alpha, swoop, ps)) return;   // SIM: your bird = the new picture bird\n")
