@@ -3,361 +3,502 @@
  "picks": {
   "Stilts & avocets": {
    "pick": "fixes",
-   "bird": "American Avocet"
+   "bird": "American Avocet",
+   "confirm": "looks right"
   },
   "Crows & jays": {
    "pick": "fixes",
-   "bird": "Blue Jay"
+   "bird": "Blue Jay",
+   "confirm": "looks right"
   },
   "Terns": {
    "pick": "fixes",
-   "bird": "Arctic Tern"
+   "bird": "Arctic Tern",
+   "confirm": "looks right"
   },
   "Auks & puffins": {
    "pick": "fixes",
-   "bird": "Atlantic Puffin"
+   "bird": "Atlantic Puffin",
+   "confirm": "still wrong",
+   "confirm_note": "tail too high"
   },
   "Swallows": {
    "pick": "base",
-   "bird": "Barn Swallow"
+   "bird": "Barn Swallow",
+   "confirm": "looks right"
   },
   "Kingfishers": {
    "pick": "base",
-   "bird": "Belted Kingfisher"
+   "bird": "Belted Kingfisher",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Pelicans": {
    "pick": "base",
-   "bird": "Brown Pelican"
+   "bird": "Brown Pelican",
+   "confirm": "still wrong",
+   "confirm_note": "bottom jaw not connected; head could look up a bit more"
   },
   "Loons": {
    "pick": "plates",
-   "bird": "Common Loon"
+   "bird": "Common Loon",
+   "confirm": "still wrong",
+   "confirm_note": "needs feet; weird small tail; full body"
   },
   "Swifts": {
    "pick": "plates",
-   "bird": "Common Swift"
+   "bird": "Common Swift",
+   "confirm": "looks right",
+   "confirm_note": "needs legs"
   },
   "Cormorants & anhingas": {
    "pick": "plates",
-   "bird": "Double-crested Cormorant"
+   "bird": "Double-crested Cormorant",
+   "confirm": "looks right"
   },
   "Nightjars & frogmouths": {
    "pick": "base",
-   "bird": "Eurasian Nightjar"
+   "bird": "Eurasian Nightjar",
+   "confirm": "looks right",
+   "confirm_note": "bigger feet"
   },
   "Hornbills": {
    "pick": "base",
-   "bird": "Great Hornbill"
+   "bird": "Great Hornbill",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Owls": {
    "pick": "fixes",
-   "bird": "Great Horned Owl"
+   "bird": "Great Horned Owl",
+   "confirm": "no opinion",
+   "confirm_note": "feet"
   },
   "Ground cuckoos & coucals": {
    "pick": "fixes",
-   "bird": "Greater Roadrunner"
+   "bird": "Greater Roadrunner",
+   "confirm": "looks right"
   },
   "Gulls": {
    "pick": "base",
-   "bird": "Herring Gull"
+   "bird": "Herring Gull",
+   "confirm": "looks right"
   },
   "Peafowl": {
    "pick": "base",
-   "bird": "Indian Peafowl"
+   "bird": "Indian Peafowl",
+   "confirm": "still wrong",
+   "confirm_note": "needs long tail feather"
   },
   "Frigatebirds": {
    "pick": "base",
-   "bird": "Magnificent Frigatebird"
+   "bird": "Magnificent Frigatebird",
+   "confirm": "looks right"
   },
   "Tanagers & cardinals": {
    "pick": "fixes",
-   "bird": "Northern Cardinal"
+   "bird": "Northern Cardinal",
+   "confirm": "looks right"
   },
   "Woodpeckers": {
    "pick": "base",
-   "bird": "Pileated Woodpecker"
+   "bird": "Pileated Woodpecker",
+   "confirm": "still wrong",
+   "confirm_note": "longer neck"
   },
   "Pheasants & junglefowl": {
    "pick": "fixes",
-   "bird": "Ring-necked Pheasant"
+   "bird": "Ring-necked Pheasant",
+   "confirm": "still wrong",
+   "confirm_note": "smoother back"
   },
   "Pigeons & doves": {
    "pick": "base",
-   "bird": "Rock Pigeon"
+   "bird": "Rock Pigeon",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Ibises & spoonbills": {
    "pick": "base",
-   "bird": "Scarlet Ibis"
+   "bird": "Scarlet Ibis",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end; beak not fully connected to the head"
   },
   "Storks": {
    "pick": "base",
-   "bird": "Shoebill"
+   "bird": "Shoebill",
+   "confirm": "still wrong",
+   "confirm_note": "needs bigger head, eye higher"
   },
   "Albatrosses & petrels": {
    "pick": "base",
-   "bird": "Snowy Albatross"
+   "bird": "Snowy Albatross",
+   "confirm": "still wrong",
+   "confirm_note": "beak too wide"
   },
   "Cassowaries & emu": {
    "pick": "fixes",
-   "bird": "Southern Cassowary"
+   "bird": "Southern Cassowary",
+   "confirm": "still wrong",
+   "confirm_note": "body could be more oval"
   },
   "Turkeys": {
    "pick": "base",
-   "bird": "Wild Turkey"
+   "bird": "Wild Turkey",
+   "confirm": "looks right"
   },
   "Hummingbirds": {
    "pick": "fixes",
-   "bird": "Allen's Hummingbird"
+   "bird": "Allen's Hummingbird",
+   "confirm": "looks right"
   },
   "Flamingos": {
    "pick": "fixes",
-   "bird": "American Flamingo"
+   "bird": "American Flamingo",
+   "confirm": "still wrong",
+   "confirm_note": "back too hunched"
   },
   "Thrushes & chats": {
    "pick": "fixes",
-   "bird": "American Robin"
+   "bird": "American Robin",
+   "confirm": "looks right"
   },
   "Megapodes": {
    "pick": "base",
-   "bird": "Australian Brushturkey"
+   "bird": "Australian Brushturkey",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Tits & chickadees": {
    "pick": "base",
-   "bird": "Black-capped Chickadee"
+   "bird": "Black-capped Chickadee",
+   "confirm": "looks right"
   },
   "Boobies & gannets": {
    "pick": "fixes",
-   "bird": "Brown Booby"
+   "bird": "Brown Booby",
+   "confirm": "still wrong",
+   "confirm_note": "beak too wide, feet bigger, body good"
   },
   "Falcons": {
    "pick": "fixes",
-   "bird": "Brown Falcon"
+   "bird": "Brown Falcon",
+   "confirm": "looks right"
   },
   "Partridges & quail": {
    "pick": "base",
-   "bird": "California Quail"
+   "bird": "California Quail",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Wrens": {
    "pick": "fixes",
    "bird": "Carolina Wren",
-   "note": "weird lump on the back before the tail"
+   "note": "weird lump on the back before the tail",
+   "confirm": "still wrong",
+   "confirm_note": "weird lump on the back before the tail"
   },
   "Waxwings": {
    "pick": "fixes",
    "bird": "Cedar Waxwing",
-   "note": "both look too big; rump not streamlined"
+   "note": "both look too big; rump not streamlined",
+   "confirm": "still wrong",
+   "confirm_note": "needs bigger tail"
   },
   "Pittas & antpittas": {
    "pick": "base",
-   "bird": "Chestnut-crowned Antpitta"
+   "bird": "Chestnut-crowned Antpitta",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Hawks & eagles": {
    "pick": "base",
-   "bird": "Common Buzzard"
+   "bird": "Common Buzzard",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Cuckoos": {
    "pick": "base",
-   "bird": "Common Cuckoo"
+   "bird": "Common Cuckoo",
+   "confirm": "still wrong",
+   "confirm_note": "needs feet"
   },
   "Hoopoes": {
    "pick": "base",
-   "bird": "Common Hoopoe"
+   "bird": "Common Hoopoe",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Ostriches & rheas": {
    "pick": "fixes",
-   "bird": "Common Ostrich"
+   "bird": "Common Ostrich",
+   "confirm": "still wrong",
+   "confirm_note": "longer neck, smaller body"
   },
   "Barbets": {
    "pick": "base",
-   "bird": "Coppersmith Barbet"
+   "bird": "Coppersmith Barbet",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Caracaras": {
    "pick": "base",
    "bird": "Crested Caracara",
-   "note": "base body, but the fixes-round bill is better"
+   "note": "base body, but the fixes-round bill is better",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Tyrant flycatchers": {
    "pick": "fixes",
-   "bird": "Eastern Phoebe"
+   "bird": "Eastern Phoebe",
+   "confirm": "looks right"
   },
   "Rails & coots": {
    "pick": "base",
-   "bird": "Eurasian Coot"
+   "bird": "Eurasian Coot",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Bee-eaters": {
    "pick": "base",
-   "bird": "European Bee-eater"
+   "bird": "European Bee-eater",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end before the smaller feathers"
   },
   "Starlings": {
    "pick": "base",
-   "bird": "European Starling"
+   "bird": "European Starling",
+   "confirm": "looks right"
   },
   "Cockatoos": {
    "pick": "base",
    "bird": "Galah",
-   "note": "needs legs"
+   "note": "needs legs",
+   "confirm": "no opinion",
+   "confirm_note": "tail round at the end"
   },
   "Turacos": {
    "pick": "fixes",
-   "bird": "Gray Go-away-bird"
+   "bird": "Gray Go-away-bird",
+   "confirm": "looks right"
   },
   "Geese": {
    "pick": "base",
-   "bird": "Graylag Goose"
+   "bird": "Graylag Goose",
+   "confirm": "looks right"
   },
   "Herons & egrets": {
    "pick": "base",
    "bird": "Great Blue Heron",
-   "note": "both bad: no long neck, legs not attached"
+   "note": "both bad: no long neck, legs not attached",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Ducks": {
    "pick": "base",
-   "bird": "Green-winged Teal"
+   "bird": "Green-winged Teal",
+   "confirm": "looks right",
+   "confirm_note": "maybe add feet"
   },
   "Guineafowl": {
    "pick": "base",
-   "bird": "Helmeted Guineafowl"
+   "bird": "Helmeted Guineafowl",
+   "confirm": "looks right"
   },
   "Sparrows & finches": {
    "pick": "fixes",
-   "bird": "House Sparrow"
+   "bird": "House Sparrow",
+   "confirm": "looks right"
   },
   "Rollers & motmots": {
    "pick": "fixes",
-   "bird": "Indian Roller"
+   "bird": "Indian Roller",
+   "confirm": "looks right"
   },
   "Toucans": {
    "pick": "base",
-   "bird": "Keel-billed Toucan"
+   "bird": "Keel-billed Toucan",
+   "confirm": "looks right"
   },
   "Plovers": {
    "pick": "fixes",
-   "bird": "Killdeer"
+   "bird": "Killdeer",
+   "confirm": "looks right"
   },
   "Penguins": {
    "pick": "base",
    "bird": "King Penguin",
-   "note": "needs to be bigger; no stick legs/feet like other birds"
+   "note": "needs to be bigger; no stick legs/feet like other birds",
+   "confirm": "still wrong",
+   "confirm_note": "needs to be bigger; no stick legs/feet like other birds; no weird tail"
   },
   "Bustards": {
    "pick": "base",
-   "bird": "Little Bustard"
+   "bird": "Little Bustard",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Tinamous": {
    "pick": "base",
-   "bird": "Little Tinamou"
+   "bird": "Little Tinamou",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end: just take the tail off"
   },
   "Fantails, monarchs & drongos": {
    "pick": "base",
-   "bird": "Magpie-lark"
+   "bird": "Magpie-lark",
+   "confirm": "looks right",
+   "confirm_note": "tail round at the end"
   },
   "Swans": {
    "pick": "base",
-   "bird": "Mute Swan"
+   "bird": "Mute Swan",
+   "confirm": "still wrong",
+   "confirm_note": "pointier beak, needs legs"
   },
   "Honeyeaters & sunbirds": {
    "pick": "base",
-   "bird": "Noisy Miner"
+   "bird": "Noisy Miner",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Grebes": {
    "pick": "fixes",
-   "bird": "Pied-billed Grebe"
+   "bird": "Pied-billed Grebe",
+   "confirm": "still wrong",
+   "confirm_note": "needs feet and tail too small"
   },
   "Sandgrouse": {
    "pick": "fixes",
-   "bird": "Pin-tailed Sandgrouse"
+   "bird": "Pin-tailed Sandgrouse",
+   "confirm": "looks right"
   },
   "Ground-rollers": {
    "pick": "base",
-   "bird": "Pitta-like Ground-Roller"
+   "bird": "Pitta-like Ground-Roller",
+   "confirm": "looks right"
   },
   "Guans & curassows": {
    "pick": "fixes",
-   "bird": "Plain Chachalaca"
+   "bird": "Plain Chachalaca",
+   "confirm": "looks right"
   },
   "Shrikes & cuckooshrikes": {
    "pick": "fixes",
-   "bird": "Red-backed Shrike"
+   "bird": "Red-backed Shrike",
+   "confirm": "looks right"
   },
   "Treecreepers & nuthatches": {
    "pick": "base",
-   "bird": "Red-breasted Nuthatch"
+   "bird": "Red-breasted Nuthatch",
+   "confirm": "looks right"
   },
   "Bulbuls & babblers": {
    "pick": "base",
-   "bird": "Red-vented Bulbul"
+   "bird": "Red-vented Bulbul",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Blackbirds & orioles": {
    "pick": "fixes",
-   "bird": "Red-winged Blackbird"
+   "bird": "Red-winged Blackbird",
+   "confirm": "looks right",
+   "confirm_note": "wing position could be higher up the body, no clip at the back"
   },
   "Parrots": {
    "pick": "fixes",
-   "bird": "Rose-ringed Parakeet"
+   "bird": "Rose-ringed Parakeet",
+   "confirm": "looks right"
   },
   "Grouse": {
    "pick": "base",
-   "bird": "Ruffed Grouse"
+   "bird": "Ruffed Grouse",
+   "confirm": "still wrong",
+   "confirm_note": "back too lumpy"
   },
   "Antbirds & ovenbirds": {
    "pick": "base",
-   "bird": "Rufous Hornero"
+   "bird": "Rufous Hornero",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Puffbirds & jacamars": {
    "pick": "fixes",
    "bird": "Rufous-tailed Jacamar",
-   "note": "lumps at the top of the tail need smoothing"
+   "note": "lumps at the top of the tail need smoothing",
+   "confirm": "still wrong",
+   "confirm_note": "lumps at the top of the tail need smoothing"
   },
   "Cranes": {
    "pick": "base",
    "bird": "Sandhill Crane",
-   "note": "head bad on both, bill too low"
+   "note": "head bad on both, bill too low",
+   "confirm": "still wrong",
+   "confirm_note": "head is totally messed up and looks smushed"
   },
   "Birds-of-paradise & bowerbirds": {
    "pick": "base",
-   "bird": "Satin Bowerbird"
+   "bird": "Satin Bowerbird",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Seriemas & secretarybird": {
    "pick": "fixes",
-   "bird": "Secretarybird"
+   "bird": "Secretarybird",
+   "confirm": "looks right",
+   "confirm_note": "thicker legs at the top"
   },
   "Kiwis": {
    "pick": "fixes",
-   "bird": "Southern Brown Kiwi"
+   "bird": "Southern Brown Kiwi",
+   "confirm": "looks right"
   },
   "Mousebirds": {
    "pick": "fixes",
-   "bird": "Speckled Mousebird"
+   "bird": "Speckled Mousebird",
+   "confirm": "looks right"
   },
   "Sandpipers": {
    "pick": "base",
-   "bird": "Spotted Sandpiper"
+   "bird": "Spotted Sandpiper",
+   "confirm": "looks right"
   },
   "Lyrebirds": {
    "pick": "neither",
    "bird": "Superb Lyrebird",
-   "note": "neither: should be a plumed body with a big tail"
+   "note": "neither: should be a plumed body with a big tail",
+   "confirm": "still wrong",
+   "confirm_note": "nothing changed"
   },
   "Trogons": {
    "pick": "fixes",
-   "bird": "Surucua Trogon"
+   "bird": "Surucua Trogon",
+   "confirm": "looks right",
+   "confirm_note": "needs legs"
   },
   "Vultures": {
    "pick": "base",
-   "bird": "Turkey Vulture"
+   "bird": "Turkey Vulture",
+   "confirm": "looks right"
   },
   "Larks, pipits & wagtails": {
    "pick": "base",
    "bird": "White Wagtail",
-   "note": "fixes-round tail feathers better, just needs a rounder rump before them"
+   "note": "fixes-round tail feathers better, just needs a rounder rump before them",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Manakins, cotingas & broadbills": {
    "pick": "base",
-   "bird": "White-collared Manakin"
+   "bird": "White-collared Manakin",
+   "confirm": "still wrong",
+   "confirm_note": "tail round at the end"
   },
   "Warblers": {
    "pick": "fixes",
-   "bird": "Yellow-rumped Warbler"
+   "bird": "Yellow-rumped Warbler",
+   "confirm": "looks right"
   }
- }
+ },
+ "_tail_round": "user 2026-11-29: 'tail round at the end' = the tail must END IN FANNED FEATHERS like the birds that look right (fixes-round tail), not a small rounded lump"
 }
