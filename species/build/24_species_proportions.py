@@ -8,6 +8,7 @@ import numpy as np
 import openpyxl
 
 GR = json.load(open("species/out/shape_groups.json")); SH = json.load(open("species/out/shapes.json"))
+DRAW_AS = {k: v for k, v in json.load(open("species/build/draw_as.json")).items() if not k.startswith("_")}   # thin categories drawn with a similar category's body
 KEEP = {it["key"]: it for v in json.load(open("species/out/group_photos.json")).values() for it in v}
 ws = openpyxl.load_workbook("species/raw/avonet.xlsx", read_only=True)["AVONET2_eBird"]; rows = ws.iter_rows(values_only=True); hd = next(rows)
 col = {n: hd.index(n) for n in ("Species2", "Beak.Length_Culmen", "Beak.Depth", "Tarsus.Length", "Wing.Length", "Tail.Length", "Mass")}
@@ -36,11 +37,11 @@ for g, r in SH.items():   # typical ratios of the photographed birds behind each
             v = [AV[s][k] for s, gg in GR.items() if gg == g and s in AV and AV[s][k]]; ref[g][k] = float(np.median(v)) if v else None
 out, miss = {}, 0
 for s, g in GR.items():
-    a, src = lookup(s); f = {"g": g}
+    gd = DRAW_AS.get(g, g); a, src = lookup(s); f = {"g": gd, "cat": g}
     if not a: miss += 1
     elif src == "genus": f["from"] = "genus"
     for k in KEYS:
-        f[k] = round(float(np.clip(a[k] / ref[g][k], .35, 3)), 2) if a and a[k] and ref.get(g, {}).get(k) else 1.0
+        f[k] = round(float(np.clip(a[k] / ref[gd][k], .35, 3)), 2) if a and a[k] and ref.get(gd, {}).get(k) else 1.0
     out[s] = f
 json.dump(out, open("species/out/species_shape.json", "w"))
 print(len(out), "species;", sum(1 for o in out.values() if o.get("from") == "genus"), "from their genus;", miss, "with no measures (drawn as their category)")

@@ -10,6 +10,11 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 KEEP = json.load(open("species/out/group_photos.json")); OUT = "species/out/shapes"; os.makedirs(OUT, exist_ok=True)
+DRAW_AS = {k: v for k, v in json.load(open("species/build/draw_as.json")).items() if not k.startswith("_")}
+POOLS = {}   # pooled categories (the host isn't a category of its own): their photos are averaged together
+for g, host in DRAW_AS.items(): POOLS.setdefault(host, []).append(g)
+for host, gs in POOLS.items():
+    if host not in KEEP: KEEP[host] = [it for g in gs for it in KEEP.pop(g, [])]
 MASKS = "species/raw/group_masks"; os.makedirs(MASKS, exist_ok=True)
 W, H = 360, 300; HEAD = np.array([255., 95.]); REACH = 95.   # canvas, where the head centre goes, head-to-body distance
 PICKS = json.load(open("species/raw/group_photos/reference_picks.json")) if os.path.exists("species/raw/group_photos/reference_picks.json") else {}   # hand-picked reference photos

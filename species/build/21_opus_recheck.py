@@ -18,6 +18,7 @@ popus = json.load(open(P_OUT)) if os.path.exists(P_OUT) else {}
 kopus = json.load(open(K_OUT)) if os.path.exists(K_OUT) else {}
 WATER = {"Ducks", "Geese", "Swans", "Grebes", "Loons", "Cormorants & anhingas", "Auks & puffins", "Albatrosses & petrels", "Penguins", "Rails & coots", "Gulls", "Pelicans", "Boobies & gannets"}
 CLING = {"Woodpeckers", "Swifts"}
+LIE = {"Nightjars & frogmouths"}   # nightjars rest flat on the ground or along a branch: "lying" is their normal side pose
 FRONT = {"Owls"}   # owls are drawn face-on: keep photos of a whole owl facing the camera
 
 # same questions and answers as Run 2 (pose) and Run 4 (points)
@@ -33,6 +34,7 @@ def ok_pose(p, group):
     if not p or "error" in p: return False
     if group in FRONT: return p["view"] == "front" and p["facing"] == "toward_camera" and p["whole_bird"] and not p["other_birds"] and p["pose"] in ("perched", "standing")
     poses = ("standing", "perched", "clinging") if group in CLING else ("standing", "perched")
+    if group in LIE: poses = poses + ("lying",)
     return p["view"] == "side" and p["facing"] in ("left", "right") and not p["other_birds"] and (
         (p["pose"] in poses and p["whole_bird"]) or (p["pose"] == "swimming" and group in WATER))
 
