@@ -206,12 +206,16 @@
   window.__simNest = (c, x, y, a, k, t, zs, alpha) => {
     const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird) || window.SIM_BIRDS[0]; if (!m || !m.nest) return false;
     let im = nestImgs.get(m.cat); if (!im) { im = new Image(); im.src = m.nest.src; nestImgs.set(m.cat, im); } if (!im.complete || !im.naturalWidth) return false;
-    const w = 27 * k * cfg.size / 1.25, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
-    const base = y + 3.2 * k;   // where the belly sits, a little below the nest's middle (down in the cup)
+    // the same size as the flying bird: its side picture is as long (bill to tail) as the flying bird is head to tail; the
+    // nest grows to match (drawn again, bigger, over the game's own small one)
+    const kf = k / .8, w = 54 * .8 * kf * cfg.size * (m.bodyFrac || .5) * 1.2, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
+    const kn = Math.max(k, w * .5 / 16.2);   // the stick pile ends up a little wider than the bird
+    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; window.__simNestFront(x, y, kn); c.restore(); }
+    const base = y + 3.2 * kn;   // where the belly sits, a little below the nest's middle (down in the cup)
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, base); if (faceR) c.scale(-1, 1); c.scale(1, br);
     c.drawImage(im, -w / 2, -h, w, h); c.restore();
     // the front of the nest over the bird's lower part (the nest picture again, clipped to its front half)
-    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.beginPath(); c.rect(x - 40 * k, y + 0.6 * k, 80 * k, 40 * k); c.clip(); window.__simNestFront(x, y, k); c.restore(); }
+    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.beginPath(); c.rect(x - 40 * kn, y + 0.6 * kn, 80 * kn, 40 * kn); c.clip(); window.__simNestFront(x, y, kn); c.restore(); }
     return true; };
 
   // ---------- the Sim panel ----------
@@ -239,6 +243,11 @@ body.hunting .sim-nest{display:block}
       p.querySelector('[data-reset]').onclick = () => window.__simReset();
     };
     b.onclick = () => { p.classList.toggle('on'); if (p.classList.contains('on')) draw(); };
+    let swallow = 0;
+    const outside = e => { if (p.classList.contains('on') && !p.contains(e.target) && e.target !== b) { p.classList.remove('on'); swallow = performance.now() + 600; e.stopPropagation(); e.preventDefault(); } };
+    const eat = e => { if (performance.now() < swallow && !p.contains(e.target) && e.target !== b) { e.stopPropagation(); e.preventDefault(); } };
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) document.addEventListener(ev, outside, { capture: true, passive: false });
+    for (const ev of ['pointermove', 'pointerup', 'touchmove', 'touchend', 'mouseup', 'click']) document.addEventListener(ev, eat, { capture: true, passive: false });
     for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'click', 'wheel']) for (const el of [b, p, nb]) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

@@ -42,6 +42,7 @@ for c in CATS:
         th.append((g - l) / 2)
     rows = (ys >= by + (ty - by) * .6) & (ys <= ty + 4)
     m["cx"] = float(cxm); m["tailHalf"] = float(max(max(th) if th else 0, np.abs(xs[rows] - cxm).max() if rows.any() else 0)); m["tailY"] = ty
+    m["bodyFrac"] = (ty - RT.get("head_tip", {}).get("y", 0) * FH) / FW   # head-to-tail length as a share of the wingspan (top-down picture)
     m["midY"] = (RT.get("head_tip", {}).get("y", 0) * FH + ty) / 2   # the middle of the bird, head to tail (the game's bird is drawn about its middle)
     tk = 600 / max(FW, FH); full.resize((round(FW * tk), round(FH * tk)), Image.LANCZOS).save(os.path.join(G, "simbirds", c + ".png"), optimize=True)
     m["src"] = f"/globe/simbirds/{c}.png"
