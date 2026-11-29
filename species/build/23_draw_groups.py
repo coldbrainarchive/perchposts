@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SH = json.load(open("species/out/shapes.json")); PT = json.load(open("species/out/shape_points.json"))
 BYK = {it["key"]: it for v in json.load(open("species/out/group_photos.json")).values() for it in v}
 FRONT = {"Owls"}; W, H = 360, 300
+NO_BILL_CUT = set()   # the bill lies along the front of the neck: cutting it off ate the neck
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 A = lambda p: np.array([p["x"], p["y"]], float)
 
@@ -69,6 +70,9 @@ def smooth_belly(m, breast, belly=None):
         out[yb:y + 1, x] = True   # fill only BELOW the body's own lower edge (never gaps inside a column, e.g. a flamingo's S-neck)
     return out
 
+def soften(m, r=2.5):   # smooth the whole outline (no wobbly backs): blur the shape a little and cut at half
+    return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(r))) > 127
+
 DIRS = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]   # N NE E SE S SW W NW (clockwise)
 def trace(m):   # Moore-neighbour boundary trace -> ordered outline pixels
     m = np.pad(m, 1); ys, xs = np.nonzero(m); s = (int(ys[0]), int(xs[0])); out = [s]; cur, b = s, (s[0], s[1] - 1)   # b = last background pixel
@@ -113,7 +117,7 @@ def side_group(g, prob, P):
     headh = np.linalg.norm(A(P["crown"]) - A(P["throat"])) if "crown" in P and "throat" in P else 30
     depth = float(np.clip((up + dn_) / .75, 3, headh * .45))
     gy, gx = np.mgrid[0:H, 0:W]; rel = np.stack([gx - bb[0], gy - bb[1]], -1); along = rel @ bdir; across = np.abs(rel @ bn)
-    core &= ~((along > 1.5) & (across < depth * .9 + 4) & (along < blen + 25))
+    if g not in NO_BILL_CUT: core &= ~((along > 1.5) & (across < depth * .6 + 3) & (along < blen + 25))
     # cut the legs off: below the belly, near the leg line
     belly = A(P["belly"]); legs = None
     swim = sum(1 for k in SH[g]["used"] if BYK.get(k, {}).get("pose") == "swimming") >= len(SH[g]["used"]) / 2   # mostly photographed on the water: no legs
@@ -147,7 +151,7 @@ def side_group(g, prob, P):
         a_, b_ = thickness(core, base - tdir * 2, tn, 60); bw = max(8.0, float(a_ + b_)); bc = base + tn * (a_ - b_) / 2
         L = np.linalg.norm(tt - bc); ew = max(5.0, min(bw * .6, 7 + L * .14))
         tail = {"base": r1(bc), "tip": r1(tt), "bw": round(bw, 1), "ew": round(float(ew), 1)}
-    outline = resample(trace(core), 5)
+    outline = resample(trace(joined(soften(core, 1.3), eye)), 5, smooth=4)   # one piece, always (head never left on its own)
     # wing: shoulder (a little below the back, behind the breast) -> wing tip; half-width from the body depth
     wing = None
     if "wing_tip" in P and "back" in P and "breast" in P:
