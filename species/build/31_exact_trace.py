@@ -33,7 +33,9 @@ def exact_side(g, prob, P):
     headh = np.linalg.norm(A(P["crown"]) - A(P["throat"])) if "crown" in P and "throat" in P else 30
     depth = float(np.clip((up + dn_) / .75, 3, headh * .6))
     rel = np.stack([gx - bb[0], gy - bb[1]], -1); along = rel @ bdir; across = np.abs(rel @ bn)
-    m &= ~((along > 1.5) & (across < depth * .6 + 3) & (along < blen + 25))
+    hk = [A(P[k]) for k in ("crown", "nape", "throat", "eye") if k in P]; hc = np.mean(hk, 0); hr = max(np.linalg.norm(q - hc) for q in hk) * 1.08   # the head: never cut into it
+    if blen > hr * .6:   # a bill pointing at the viewer (owls) is too short to cut: the face stays whole
+        m &= ~((along > 1.5) & (across < min((up + dn_) * .75 + 2, hr * .42)) & (along < blen + 25) & (np.hypot(gx - hc[0], gy - hc[1]) > hr))
     m = joined(m, eye)
     outline = resample(trace(soften(m, 1.0)), 4, smooth=2)
     # legs (drawn as strokes), tail (for its colour only), wing (as in 23)
