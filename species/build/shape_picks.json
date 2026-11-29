@@ -58,13 +58,21 @@
    "batch1b": "looks right",
    "tail_style": "tip",
    "batch1b_note": "needs feet; full body",
-   "tail_t": 1.8
+   "tail_t": 1.8,
+   "batch2": "still wrong",
+   "batch2_note": "same as ducks: full body out of water, thicker legs"
   },
   "Swifts": {
    "pick": "plates",
    "bird": "Common Swift",
    "confirm": "looks right",
-   "confirm_note": "needs legs"
+   "confirm_note": "needs legs",
+   "batch2": "looks right",
+   "batch2_note": "smooth the notch on the back where the tail connects",
+   "legs": {
+    "legMin": 0.12,
+    "footK": 0.9
+   }
   },
   "Cormorants & anhingas": {
    "pick": "plates",
@@ -75,7 +83,8 @@
    "pick": "base",
    "bird": "Eurasian Nightjar",
    "confirm": "looks right",
-   "confirm_note": "bigger feet"
+   "confirm_note": "bigger feet",
+   "batch2": "still wrong"
   },
   "Hornbills": {
    "pick": "base",
@@ -92,7 +101,9 @@
    "pick": "fixes",
    "bird": "Great Horned Owl",
    "confirm": "no opinion",
-   "confirm_note": "feet"
+   "confirm_note": "feet",
+   "batch2": "still wrong",
+   "batch2_note": "make it more obvious that they are legs"
   },
   "Ground cuckoos & coucals": {
    "pick": "fixes",
@@ -210,7 +221,13 @@
    "pick": "fixes",
    "bird": "Brown Booby",
    "confirm": "still wrong",
-   "confirm_note": "beak too wide, feet bigger, body good"
+   "confirm_note": "beak too wide, feet bigger, body good",
+   "batch2": "looks right",
+   "legs": {
+    "webbed": 1,
+    "footK": 2.0,
+    "legMin": 0.16
+   }
   },
   "Falcons": {
    "pick": "fixes",
@@ -237,7 +254,9 @@
    "batch1_note": "don't make the back as thick",
    "batch1b": "still wrong",
    "tail_style": "tip",
-   "batch1b_note": "smaller back, longer tail feathers"
+   "batch1b_note": "smaller back, longer tail feathers",
+   "batch2": "still wrong",
+   "batch2_note": "less back, longer tail sticking up"
   },
   "Waxwings": {
    "pick": "fixes",
@@ -274,7 +293,11 @@
    "pick": "base",
    "bird": "Common Cuckoo",
    "confirm": "still wrong",
-   "confirm_note": "needs feet"
+   "confirm_note": "needs feet",
+   "batch2": "looks right",
+   "legs": {
+    "legMin": 0.18
+   }
   },
   "Hoopoes": {
    "pick": "base",
@@ -375,13 +398,19 @@
    "batch1_note": "don't change the body to fan the tail out",
    "batch1b": "looks right",
    "tail_style": "tip",
-   "batch1b_note": "gap from legs to body; needs long neck"
+   "batch1b_note": "gap from legs to body; needs long neck",
+   "batch2": "looks right",
+   "legs": {
+    "legAttach": 1
+   }
   },
   "Ducks": {
    "pick": "base",
    "bird": "Green-winged Teal",
    "confirm": "looks right",
-   "confirm_note": "maybe add feet"
+   "confirm_note": "maybe add feet",
+   "batch2": "still wrong",
+   "batch2_note": "needs to look like a duck out of water: rounder, fuller body, thicker waterfowl legs"
   },
   "Guineafowl": {
    "pick": "base",
@@ -413,7 +442,9 @@
    "bird": "King Penguin",
    "note": "needs to be bigger; no stick legs/feet like other birds",
    "confirm": "still wrong",
-   "confirm_note": "needs to be bigger; no stick legs/feet like other birds; no weird tail"
+   "confirm_note": "needs to be bigger; no stick legs/feet like other birds; no weird tail",
+   "batch2": "still wrong",
+   "batch2_note": "body longer; legs look like part of the body (really thick legs) like the photo"
   },
   "Bustards": {
    "pick": "base",
@@ -434,7 +465,12 @@
    "batch1_note": "round the back like the picture",
    "batch1b": "still wrong",
    "tail_style": "round_rump",
-   "batch1b_note": "more oval back"
+   "batch1b_note": "more oval back",
+   "batch2": "looks right",
+   "legs": {
+    "rumpOval": 1.05
+   },
+   "rump_oval": 1.05
   },
   "Fantails, monarchs & drongos": {
    "pick": "base",
@@ -450,7 +486,9 @@
    "pick": "base",
    "bird": "Mute Swan",
    "confirm": "still wrong",
-   "confirm_note": "pointier beak, needs legs"
+   "confirm_note": "pointier beak, needs legs",
+   "batch2": "still wrong",
+   "batch2_note": "same as ducks, and the tail needs to stick up"
   },
   "Honeyeaters & sunbirds": {
    "pick": "base",
@@ -471,7 +509,9 @@
    "batch1_note": "",
    "batch1b": "looks right",
    "tail_style": "tip",
-   "tail_t": 1.8
+   "tail_t": 1.8,
+   "batch2": "still wrong",
+   "batch2_note": "same as ducks: full body out of water, thicker legs"
   },
   "Sandgrouse": {
    "pick": "fixes",
@@ -566,7 +606,12 @@
    "pick": "fixes",
    "bird": "Secretarybird",
    "confirm": "looks right",
-   "confirm_note": "thicker legs at the top"
+   "confirm_note": "thicker legs at the top",
+   "batch2": "looks right",
+   "legs": {
+    "thigh": 2.4,
+    "legW": 1.2
+   }
   },
   "Kiwis": {
    "pick": "fixes",
@@ -594,7 +639,12 @@
    "pick": "fixes",
    "bird": "Surucua Trogon",
    "confirm": "looks right",
-   "confirm_note": "needs legs"
+   "confirm_note": "needs legs",
+   "batch2": "looks right",
+   "batch2_note": "smooth the notch on the back where the tail connects",
+   "legs": {
+    "legMin": 0.14
+   }
   },
   "Vultures": {
    "pick": "base",
