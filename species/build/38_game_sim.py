@@ -44,7 +44,15 @@ for c in CATS:
     m["cx"] = float(cxm); m["tailHalf"] = float(max(max(th) if th else 0, np.abs(xs[rows] - cxm).max() if rows.any() else 0)); m["tailY"] = ty
     m["midY"] = (RT.get("head_tip", {}).get("y", 0) * FH + ty) / 2   # the middle of the bird, head to tail (the game's bird is drawn about its middle)
     tk = 600 / max(FW, FH); full.resize((round(FW * tk), round(FH * tk)), Image.LANCZOS).save(os.path.join(G, "simbirds", c + ".png"), optimize=True)
-    m["src"] = f"/globe/simbirds/{c}.png"; birds.append(m)
+    m["src"] = f"/globe/simbirds/{c}.png"
+    side = Image.open(f"species/raw/gen_refs/cut/{c}__side.png").convert("RGBA"); SA = np.asarray(side)[..., 3] > 60; SW, SH = side.size
+    wd = np.array([(np.nonzero(r)[0].max() - np.nonzero(r)[0].min()) if r.any() else 0 for r in SA]); top = int(np.argmax(wd > 0))
+    body = int(np.argmax(wd)); yb = body
+    while yb < SH - 1 and wd[yb] > wd[body] * .45: yb += 1   # below the body the legs (or a narrow tail) are all that's left
+    yb = min(SH, yb + int(SH * .02)); crop = side.crop((0, top, SW, yb)); bb = crop.getbbox(); crop = crop.crop(bb)
+    sk = 360 / max(crop.size); crop = crop.resize((round(crop.size[0] * sk), round(crop.size[1] * sk)), Image.LANCZOS)
+    crop.save(os.path.join(G, "simbirds", c + "__nest.png"), optimize=True); m["nest"] = {"src": f"/globe/simbirds/{c}__nest.png", "w": crop.size[0], "h": crop.size[1]}
+    birds.append(m)
 open(os.path.join(G, "sim-data.js"), "w").write(lm + "\n" + tz + "\nwindow.SIM_BIRDS = " + json.dumps(birds) + ";\n")
 shutil.copy(os.path.join(os.path.dirname(__file__), "38_game_sim.js"), os.path.join(G, "sim.js"))
 # 4. the real page, with three small patches
@@ -53,6 +61,9 @@ def rep(a, b):
     global pg
     assert pg.count(a) == 1, ("patch target not found once", a[:80]); pg = pg.replace(a, b)
 rep("const tok = () => { try { return localStorage.getItem('auth_token') || ''; } catch (e) { return ''; } };", "const tok = () => window.SIM_TOKEN;   // SIM: a pretend sign-in (the fake server inside the page answers the game)")
+rep("    function drawSleeper(x, y, a, cl, k, t, seed, zs, alpha, name) {\n", "    function drawSleeper(x, y, a, cl, k, t, seed, zs, alpha, name) {\n      if (window.__simNest && name === myName() && window.__simNest(cx, x, y, a, k, t, zs, alpha)) return;   // SIM: your bird sitting in its nest (side picture)\n")
+rep("    function drawNest(x, y, k, alpha) {\n", "    window.__simNestFront = (x, y, k) => drawNest(x, y, k);   // SIM: the nest again, for its front rim over the sitting bird\n    function drawNest(x, y, k, alpha) {\n")
+rep("    function leave(keep) {\n", "    window.__simLeave = () => leave();   // SIM: the Nest button\n    function leave(keep) {\n")
 rep("    function drawBird(x, y, a, name, s, alpha, swoop, ps, colIn) {\n", "    function drawBird(x, y, a, name, s, alpha, swoop, ps, colIn) {\n      if (window.__simDraw && name === myName() && window.__simDraw(cx, x, y, a, s, alpha, swoop, ps)) return;   // SIM: your bird = the new picture bird\n")
 open(os.path.join(G, "globe-page.js"), "w").write(pg)
 ix = open(os.path.join(SRC, "index.html")).read()

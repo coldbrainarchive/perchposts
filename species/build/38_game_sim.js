@@ -200,9 +200,25 @@
     c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a + Math.PI / 2); c.drawImage(glc, -side / 2, -side / 2, side, side); c.restore();
     return true; };
 
+  // your bird in its nest: the side picture (legs cut off at the belly) sitting down in the sticks, the nest's front rim
+  // over its lower part, breathing slowly, facing the way it was flying
+  const nestImgs = new Map();
+  window.__simNest = (c, x, y, a, k, t, zs, alpha) => {
+    const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird) || window.SIM_BIRDS[0]; if (!m || !m.nest) return false;
+    let im = nestImgs.get(m.cat); if (!im) { im = new Image(); im.src = m.nest.src; nestImgs.set(m.cat, im); } if (!im.complete || !im.naturalWidth) return false;
+    const w = 27 * k * cfg.size / 1.25, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
+    const base = y + 3.2 * k;   // where the belly sits, a little below the nest's middle (down in the cup)
+    c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, base); if (faceR) c.scale(-1, 1); c.scale(1, br);
+    c.drawImage(im, -w / 2, -h, w, h); c.restore();
+    // the front of the nest over the bird's lower part (the nest picture again, clipped to its front half)
+    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.beginPath(); c.rect(x - 40 * k, y + 0.6 * k, 80 * k, 40 * k); c.clip(); window.__simNestFront(x, y, k); c.restore(); }
+    return true; };
+
   // ---------- the Sim panel ----------
   const css = `.sim-btn{position:fixed;left:10px;top:50%;z-index:99999;font:700 12px -apple-system,system-ui,sans-serif;background:rgba(22,25,32,.92);color:#e6ecf2;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;letter-spacing:.04em}
-.sim-p{position:fixed;left:10px;top:calc(50% + 40px);z-index:99999;width:min(300px,calc(100vw - 20px));background:#161920;color:#e6ecf2;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;font:13px -apple-system,system-ui,sans-serif;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.sim-nest{position:fixed;left:10px;top:calc(50% + 46px);z-index:99999;font:700 12px -apple-system,system-ui,sans-serif;background:rgba(22,25,32,.92);color:#fcd34d;border:1px solid rgba(252,211,77,.35);border-radius:10px;padding:8px 10px;display:none}
+body.hunting .sim-nest{display:block}
+.sim-p{position:fixed;left:10px;top:max(64px,env(safe-area-inset-top));max-height:calc(100dvh - 80px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;z-index:99999;width:min(300px,calc(100vw - 20px));background:#161920;color:#e6ecf2;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;font:13px -apple-system,system-ui,sans-serif;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .sim-p.on{display:block}.sim-p h4{margin:2px 2px 8px;font-size:12px;color:#9aa6b2;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .sim-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.sim-g button{background:#1f2430;border:2px solid transparent;border-radius:10px;padding:4px;color:#e6ecf2;font:600 10.5px -apple-system,system-ui,sans-serif}
 .sim-g button.on{border-color:#a78bfa}.sim-g img{width:100%;height:46px;object-fit:contain;display:block}
@@ -212,6 +228,8 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     const b = document.createElement('button'); b.className = 'sim-btn'; b.textContent = 'SIM'; document.body.appendChild(b);
     const p = document.createElement('div'); p.className = 'sim-p'; document.body.appendChild(p);
+    const nb = document.createElement('button'); nb.className = 'sim-nest'; nb.textContent = 'Nest'; document.body.appendChild(nb);
+    nb.onclick = () => { if (window.__simLeave) window.__simLeave(); };
     const draw = () => {
       p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
       const g = p.querySelector('.sim-g');
@@ -221,7 +239,7 @@
       p.querySelector('[data-reset]').onclick = () => window.__simReset();
     };
     b.onclick = () => { p.classList.toggle('on'); if (p.classList.contains('on')) draw(); };
-    for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) { b.addEventListener(ev, e => e.stopPropagation()); p.addEventListener(ev, e => e.stopPropagation()); }
+    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'click', 'wheel']) for (const el of [b, p, nb]) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
