@@ -22,7 +22,10 @@
    "confirm": "still wrong",
    "confirm_note": "tail too high",
    "batch1": "still wrong",
-   "batch1_note": "move the tail further down on the body, don't just point it down"
+   "batch1_note": "move the tail further down on the body, don't just point it down",
+   "batch1b": "looks right",
+   "tail_style": "tip",
+   "tail_shift": 0.45
   },
   "Swallows": {
    "pick": "base",
@@ -35,7 +38,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Pelicans": {
    "pick": "base",
@@ -49,7 +54,11 @@
    "confirm": "still wrong",
    "confirm_note": "needs feet; weird small tail; full body",
    "batch1": "still wrong",
-   "batch1_note": ""
+   "batch1_note": "",
+   "batch1b": "looks right",
+   "tail_style": "tip",
+   "batch1b_note": "needs feet; full body",
+   "tail_t": 1.8
   },
   "Swifts": {
    "pick": "plates",
@@ -74,7 +83,10 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip",
+   "batch1b_note": "needs horn on bill"
   },
   "Owls": {
    "pick": "fixes",
@@ -126,7 +138,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Ibises & spoonbills": {
    "pick": "base",
@@ -134,7 +148,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end; beak not fully connected to the head",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Storks": {
    "pick": "base",
@@ -181,7 +197,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Tits & chickadees": {
    "pick": "base",
@@ -205,7 +223,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Wrens": {
    "pick": "fixes",
@@ -214,7 +234,10 @@
    "confirm": "still wrong",
    "confirm_note": "weird lump on the back before the tail",
    "batch1": "still wrong",
-   "batch1_note": "don't make the back as thick"
+   "batch1_note": "don't make the back as thick",
+   "batch1b": "still wrong",
+   "tail_style": "tip",
+   "batch1b_note": "smaller back, longer tail feathers"
   },
   "Waxwings": {
    "pick": "fixes",
@@ -223,7 +246,9 @@
    "confirm": "still wrong",
    "confirm_note": "needs bigger tail",
    "batch1": "looks right",
-   "batch1_note": ""
+   "batch1_note": "",
+   "tail_style": "fan",
+   "tail_t": 1.35
   },
   "Pittas & antpittas": {
    "pick": "base",
@@ -231,7 +256,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Hawks & eagles": {
    "pick": "base",
@@ -239,7 +266,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Cuckoos": {
    "pick": "base",
@@ -253,7 +282,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Ostriches & rheas": {
    "pick": "fixes",
@@ -267,7 +298,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Caracaras": {
    "pick": "base",
@@ -276,7 +309,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Tyrant flycatchers": {
    "pick": "fixes",
@@ -289,7 +324,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Bee-eaters": {
    "pick": "base",
@@ -297,7 +334,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end before the smaller feathers",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Starlings": {
    "pick": "base",
@@ -311,7 +350,10 @@
    "confirm": "no opinion",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip",
+   "batch1b_note": "need tiny bottom beak"
   },
   "Turacos": {
    "pick": "fixes",
@@ -330,7 +372,10 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip",
+   "batch1b_note": "gap from legs to body; needs long neck"
   },
   "Ducks": {
    "pick": "base",
@@ -376,7 +421,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Tinamous": {
    "pick": "base",
@@ -384,7 +431,10 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end: just take the tail off",
    "batch1": "still wrong",
-   "batch1_note": "round the back like the picture"
+   "batch1_note": "round the back like the picture",
+   "batch1b": "still wrong",
+   "tail_style": "round_rump",
+   "batch1b_note": "more oval back"
   },
   "Fantails, monarchs & drongos": {
    "pick": "base",
@@ -392,7 +442,9 @@
    "confirm": "looks right",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Swans": {
    "pick": "base",
@@ -406,7 +458,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Grebes": {
    "pick": "fixes",
@@ -414,7 +468,10 @@
    "confirm": "still wrong",
    "confirm_note": "needs feet and tail too small",
    "batch1": "still wrong",
-   "batch1_note": ""
+   "batch1_note": "",
+   "batch1b": "looks right",
+   "tail_style": "tip",
+   "tail_t": 1.8
   },
   "Sandgrouse": {
    "pick": "fixes",
@@ -447,7 +504,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Blackbirds & orioles": {
    "pick": "fixes",
@@ -472,7 +531,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Puffbirds & jacamars": {
    "pick": "fixes",
@@ -481,7 +542,8 @@
    "confirm": "still wrong",
    "confirm_note": "lumps at the top of the tail need smoothing",
    "batch1": "looks right",
-   "batch1_note": ""
+   "batch1_note": "",
+   "tail_style": "fan"
   },
   "Cranes": {
    "pick": "base",
@@ -496,7 +558,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Seriemas & secretarybird": {
    "pick": "fixes",
@@ -544,7 +608,8 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "looks right",
-   "batch1_note": ""
+   "batch1_note": "",
+   "tail_style": "fan"
   },
   "Manakins, cotingas & broadbills": {
    "pick": "base",
@@ -552,7 +617,9 @@
    "confirm": "still wrong",
    "confirm_note": "tail round at the end",
    "batch1": "still wrong",
-   "batch1_note": "don't change the body to fan the tail out"
+   "batch1_note": "don't change the body to fan the tail out",
+   "batch1b": "looks right",
+   "tail_style": "tip"
   },
   "Warblers": {
    "pick": "fixes",
