@@ -98,6 +98,12 @@ rep("if (flying) { if (wet) { wet = false; } enAdd(-SPEED * Math.min(5000, dms) 
 # while walking, a small pulsing ring stays on the spot it's walking to, until it gets there
 rep("      if (target) { const s = sc(target.lat, target.lng), age = (performance.now() - target.t0) / 1000;",
     "      if (landed && me && me.v && now < me.arrive) { const q = posAt(me, me.arrive), s = q && sc(q[0], q[1]);   // SIM: where it's walking to\n        if (s) { const ph = (performance.now() / 1000) % 1.2 / 1.2; c.save(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.globalAlpha = 0.85; c.beginPath(); c.arc(s.x, s.y, 4, 0, 7); c.stroke();\n          c.globalAlpha = 0.6 * (1 - ph); c.beginPath(); c.arc(s.x, s.y, 4 + 9 * ph, 0, 7); c.stroke(); c.restore(); } }\n      if (target) { const s = sc(target.lat, target.lng), age = (performance.now() - target.t0) / 1000;")
+# zoomed-in game (SIM 'Zoom'): the camera comes down Z times lower; everything measured in km on the map (speed, catch reach)
+# is divided by Z too, so on screen it moves and reaches the same as now and the birds/worms are drawn the same size
+rep("    const SPEED = 0.35, CATCH_KM = 0.18, PILL_ALT = 0.0032, GAME_ALT = innerWidth < 600 ? 0.0016 : 0.00135, EXIT_ALT = 0.05;",
+    "    const SZ = window.__simZoom || 1, SPEED = 0.35 / SZ, CATCH_KM = 0.18 / SZ, PILL_ALT = 0.0032, GAME_ALT = (innerWidth < 600 ? 0.0016 : 0.00135) / SZ, EXIT_ALT = 0.05;   // SIM: zoom")
+# worms only when landed (standing or walking)
+rep("        if (p && km(p, [q.lat, q.lng]) < CATCH_KM) tryCatch(w);", "        if (p && landed && km(p, [q.lat, q.lng]) < CATCH_KM) tryCatch(w);   // SIM: only on the ground")
 rep("    function landNow(quiet) {\n", "    window.__simCtl = { state: () => ({ on, landed, moving: !!(me && srv() < me.arrive) }), land: () => { if (on && !landed && me) landNow(); }, fly: () => { if (on && landed && me) { const t = srv(), h = headAt(me, t); landed = false; me = { ...me, arrive: Math.min(me.arrive, t) }; flyDir(h != null ? h : (me.b1 ?? 0)); } } };   // SIM: Land / Fly button\n    function landNow(quiet) {\n")
 open(os.path.join(G, "globe-page.js"), "w").write(pg)
 ix = open(os.path.join(SRC, "index.html")).read()

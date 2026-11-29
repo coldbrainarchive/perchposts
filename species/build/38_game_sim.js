@@ -9,18 +9,19 @@
   const b64u = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   window.SIM_TOKEN = 'sim.' + b64u(JSON.stringify({ username: 'sim-bird' })) + '.sim';
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel', speed: 'real' }, ls.get('sim_cfg', {}));
+  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel', speed: 'real', zoom: 1.5 }, ls.get('sim_cfg', {}));
   // real sizes from the species database (wingspan): 60 cm (a pigeon) = today's game size. "rel" squeezes the range (square
   // root, limited to 0.55x-1.8x so a hummingbird is still visible and an albatross still fits); "true" is to scale
   const realK = m => { const ws = m && m.wingspanCm; if (!ws || cfg.real === 'same') return 1;
     return cfg.real === 'true' ? Math.max(.3, Math.min(3, ws / 60)) : Math.max(.55, Math.min(1.8, Math.sqrt(ws / 60))); };
   const saveCfg = () => ls.set('sim_cfg', cfg);
   window.__simCfg = cfg;   // (for testing)
+  const Z = window.__simZoom = +cfg.zoom || 1;   // the game's camera comes down Z times closer (read by the page once, at load)
   // each bird's own flying speed (species database estimate, km/h): a pigeon (45 km/h) flies at today's game speed;
   // limited to 0.5x-1.8x of it
-  window.__simFlySpeed = () => { if (cfg.speed !== 'real') return 0; const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird); return m && m.kmh ? 0.35 * Math.max(.5, Math.min(1.8, m.kmh / 45)) : 0; };
+  window.__simFlySpeed = () => { if (cfg.speed !== 'real') return 0; const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird); return m && m.kmh ? 0.35 / Z * Math.max(.5, Math.min(1.8, m.kmh / 45)) : 0; };
   // walking speed, km/s: 0.12 for everyone ('Same'), or each bird's own land speed relative to a pigeon's
-  const walkFor = () => { const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird); return cfg.speed === 'real' && m && m.landKmh ? 0.12 * Math.max(.35, Math.min(3, m.landKmh / 13)) : 0.12; };   // a pigeon (13 km/h estimate) walks at 0.12
+  const walkFor = () => { const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird); return cfg.speed === 'real' && m && m.landKmh ? 0.12 / Z * Math.max(.35, Math.min(3, m.landKmh / 13)) : 0.12 / Z; };   // a pigeon (13 km/h estimate) walks at 0.12
   Object.defineProperty(window, '__simWalk', { get: walkFor });
 
   // ---------- the fake server (ported from worker.js /hunt/*) ----------
@@ -31,7 +32,7 @@
     let ends = LAND_ROW.get(y);
     if (!ends) { ends = []; let at = 0; for (const r of LAND_ROWS[y].split('.')) { at += parseInt(r, 36); ends.push(at); } LAND_ROW.set(y, ends); }
     let i = 0; while (i < ends.length && ends[i] <= x) i++; return i % 2 === 1; }
-  const SPEED = 0.35, REACH = 0.21, LIFE = 40000, GOLD_LIFE = 30000, NEAR = 25, R = Math.PI / 180, TURN = 120 * R;
+  const SPEED = 0.35 / Z, REACH = 0.21 / Z, LIFE = 40000, GOLD_LIFE = 30000, NEAR = 25, R = Math.PI / 180, TURN = 120 * R;
   const wormOff = (s, u) => { const wob = 0.057 * Math.sin(u * 1.3 + s.ph); return [s.x + 0.04 * u * Math.cos(s.hd) - wob * Math.sin(s.hd), s.y + 0.04 * u * Math.sin(s.hd) + wob * Math.cos(s.hd)]; };
   const wormPlan = w => { let h = 2166136261; for (const ch of String(w.id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
     let a = h >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -73,7 +74,7 @@
     if (path === '/hunt/state') {
       if (!me) { const h = homeFor(body); me = S.me = { from_lat: h[0], from_lng: h[1], to_lat: h[0], to_lng: h[1], depart_at: now, arrive_at: now, spawn_at: now, brg0: null, brg1: null, flown: 0, home_lat: h[0], home_lng: h[1] }; }
       const p = posAt(me, now); S.worms = S.worms.filter(w => w.gone_at > now && !w.caught);
-      const around = S.worms.filter(w => km(p, [w.lat, w.lng]) < 4.3).length, dt = Math.min(10000, Math.max(0, now - (me.spawn_at || now)));
+      const around = S.worms.filter(w => km(p, [w.lat, w.lng]) < 4.3 / Z).length, dt = Math.min(10000, Math.max(0, now - (me.spawn_at || now)));
       if (around < 2 && dt > 0) {
         const d = new Date(now), y0 = Date.UTC(d.getUTCFullYear(), 0, 0), day = Math.floor((now - y0) / 864e5), hrs = d.getUTCHours() + d.getUTCMinutes() / 60;
         const g = 2 * Math.PI / 365 * (day - 1 + (hrs - 12) / 24), decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
@@ -82,7 +83,7 @@
         const mean = cfg.worms === 'live' ? (night ? 180000 : 360000) : 20000;   // the sim's "Often": about one every 20 s
         if (Math.random() < dt / mean) {
           let spot = null;
-          for (let k = 0; k < 10 && !spot; k++) { const q = ring(p, Math.random() * 2 * Math.PI, (0.7 + Math.random() * 2.1) / 6371);
+          for (let k = 0; k < 10 && !spot; k++) { const q = ring(p, Math.random() * 2 * Math.PI, (0.7 + Math.random() * 2.1) / Z / 6371);
             if (Math.abs(q[0]) < 84 && isLand(q[0], q[1]) && [0, 1, 2, 3, 4, 5].every(i => { const e = ring(q, i * Math.PI / 3, 0.5 / 6371); return isLand(e[0], e[1]); })) spot = q; }
           const gold = Math.random() < 0.06;
           if (spot) S.worms.push({ id: 'w' + now + Math.random().toString(36).slice(2, 8), lat: spot[0], lng: spot[1], value: gold ? 5 : 1, born_at: now, gone_at: now + (gold ? GOLD_LIFE : LIFE) });
@@ -95,7 +96,7 @@
     const tapT = Number(body.t), at = Number.isFinite(tapT) && tapT <= now + 3000 && now - tapT < 10000 && tapT >= me.depart_at ? Math.round(tapT) : now;
     if (Number.isFinite(tapT) && tapT < me.depart_at && (path === '/hunt/fly' || (path === '/hunt/pause' && !body.leaving))) return [200, { now, stale: true, me: flight(me) }];
     if (path === '/hunt/pause') { const f0 = flight(me), h = headAt(f0, at) ?? me.brg1 ?? 0, p = posAt(me, at);
-      me.flown = (me.flown || 0) + segKm(me); me.from_lat = me.to_lat = p[0]; me.from_lng = me.to_lng = p[1]; me.brg0 = me.brg1 = h; me.depart_at = me.arrive_at = now; delete me.v; save();
+      me.flown = (me.flown || 0) + segKm(me); me.from_lat = me.to_lat = p[0]; me.from_lng = me.to_lng = p[1]; me.brg0 = me.brg1 = h; me.depart_at = me.arrive_at = now; delete me.v; delete me.walk; save();
       return [200, { now, me: { from: p, to: p, b0: h, b1: h, depart: now, arrive: now }, st: stats(now) }]; }
     if (path === '/hunt/fly') { const brg = +body.brg; if (!Number.isFinite(brg) || Math.abs(brg) > 100) return [400, { error: 'Bad heading' }];
       const f0 = flight(me), p = posAt(me, at), h = at < me.arrive_at ? headAt(f0, at) : null, wv = +body.walk > 0 && +body.walk < 0.3 ? +body.walk : 0;
@@ -104,20 +105,22 @@
         : fTurn({ from: p, to: p, b0: h == null ? brg : h, b1: brg, depart: at, ...(fv ? { v: fv } : {}) });
       if (!wv) f.arrive = at + Math.round((f._T + 14 / (fv || SPEED)) * 1000);
       if (fv) f.v = fv;
-      me.flown = (me.flown || 0) + segKm(me); Object.assign(me, { from_lat: p[0], from_lng: p[1], to_lat: p[0], to_lng: p[1], brg0: f.b0, brg1: f.b1, depart_at: at, arrive_at: f.arrive }); if (f.v) me.v = f.v; else delete me.v; save();
+      me.flown = (me.flown || 0) + segKm(me); Object.assign(me, { from_lat: p[0], from_lng: p[1], to_lat: p[0], to_lng: p[1], brg0: f.b0, brg1: f.b1, depart_at: at, arrive_at: f.arrive }); if (f.v) me.v = f.v; else delete me.v; if (wv) me.walk = 1; else delete me.walk; save();
       return [200, { now, me: { from: p, to: p, b0: f.b0, b1: f.b1, depart: at, arrive: f.arrive, ...(f.v ? { v: f.v } : {}) } }]; }
     if (path === '/hunt/eat') { if (S.balance < 1) return [409, { none: true, balance: 0 }]; S.balance--; save(); return [200, { ok: true, balance: S.balance }]; }
     if (path === '/hunt/drown') { const h = [me.home_lat, me.home_lng], b = me.brg1 ?? 0;
       Object.assign(me, { from_lat: h[0], from_lng: h[1], to_lat: h[0], to_lng: h[1], brg0: b, brg1: b, depart_at: now, arrive_at: now }); S.balance = 0; save();
       return [200, { now, me: flight(me), st: stats(now), lost: 0, balance: 0 }]; }
     if (path === '/hunt/catch') { const w = S.worms.find(x => x.id === String(body.id || ''));
-      if (!w) return [404, { error: 'No worm' }]; if (w.caught) return [409, { taken: true, by: null }]; if (w.gone_at < now - 1500) return [410, { gone: true }];
+      if (!w) return [404, { error: 'No worm' }];
+      if (!me.walk && now < me.arrive_at) return [400, { flying: true }];   // sim rule: worms are only caught on the ground if (w.caught) return [409, { taken: true, by: null }]; if (w.gone_at < now - 1500) return [410, { gone: true }];
       const ww = { id: w.id, lat: w.lat, lng: w.lng, born: w.born_at, gone: w.gone_at }; let near = Infinity;
       for (let k = 0; k <= 20; k++) { const t = now - 2500 + k * 125, q = wormAt(ww, t); if (!q.up) continue; near = Math.min(near, km(posAt(me, t), [q.lat, q.lng])); }
       if (near > REACH) return [400, { far: true, km: Math.round(near) }];
       w.caught = true; S.balance += w.value; save(); return [200, { ok: true, value: w.value, balance: S.balance }]; }
     return [404, { error: 'Not found' }];
   }
+  window.__simWormHere = (dLat = 0, dLng = 0) => { const now = Date.now(), p = posAt(S.me, now); S.worms.push({ id: 'wt' + now, lat: p[0] + dLat, lng: p[1] + dLng, value: 1, born_at: now - 500, gone_at: now + LIFE }); save(); };   // (testing)
   window.__simReset = () => { S = { me: null, worms: [], balance: 25 }; save(); try { localStorage.removeItem('pp_energy'); } catch (e) {} location.href = '/globe/?go=me'; };
   // fetch: /hunt/* answered here (after a short, phone-like delay); other writes refused; reads go out without the sign-in
   const realFetch = window.fetch.bind(window);
@@ -256,11 +259,11 @@ body.hunting .sim-nest{display:block}
     const upd = () => { const C = window.__simCtl; if (C) { const st = C.state(); const t = st.landed ? 'Fly' : 'Land'; if (lb.textContent !== t) lb.textContent = t; } };
     setInterval(upd, 250);
     const draw = () => {
-      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Speeds</h4><div class="sim-r" data-k="speed"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
+      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Speeds</h4><div class="sim-r" data-k="speed"></div><h4>Game zoom</h4><div class="sim-r" data-k="zoom"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play. Worms can only be caught on the ground: Land, then walk to them.</p>';
       const g = p.querySelector('.sim-g');
       for (const m of window.SIM_BIRDS) { const x = document.createElement('button'); x.className = m.cat === cfg.bird ? 'on' : ''; const im = document.createElement('img'); im.src = m.src; x.append(im, document.createTextNode(m.name + (m.wingspanCm ? ' · ' + Math.round(m.wingspanCm) + ' cm' : '') + (m.kmh ? ' · fly ' + m.kmh + ' km/h' : '') + (m.landKmh ? ' · walk ' + m.landKmh : ''))); x.onclick = () => { cfg.bird = m.cat; saveCfg(); draw(); }; g.appendChild(x); }
-      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']], speed: [['Same', 'same'], ['Real', 'real']] };
-      for (const r of p.querySelectorAll('[data-k]')) { const k = r.dataset.k; for (const [label, v] of opts[k]) { const x = document.createElement('button'); x.textContent = label; x.className = cfg[k] === v ? 'on' : ''; x.onclick = () => { cfg[k] = v; saveCfg(); draw(); }; r.appendChild(x); } }
+      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']], speed: [['Same', 'same'], ['Real', 'real']], zoom: [['Now (1x)', 1], ['1.5x closer', 1.5], ['2x closer', 2]] };
+      for (const r of p.querySelectorAll('[data-k]')) { const k = r.dataset.k; for (const [label, v] of opts[k]) { const x = document.createElement('button'); x.textContent = label; x.className = cfg[k] === v ? 'on' : ''; x.onclick = () => { cfg[k] = v; saveCfg(); if (k === 'zoom') { location.href = '/globe/?go=me'; return; } draw(); }; r.appendChild(x); } }
       p.querySelector('[data-reset]').onclick = () => window.__simReset();
     };
     b.onclick = () => { p.classList.toggle('on'); if (p.classList.contains('on')) draw(); };
