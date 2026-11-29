@@ -9,8 +9,13 @@
   const b64u = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   window.SIM_TOKEN = 'sim.' + b64u(JSON.stringify({ username: 'sim-bird' })) + '.sim';
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often' }, ls.get('sim_cfg', {}));
+  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel' }, ls.get('sim_cfg', {}));
+  // real sizes from the species database (wingspan): 60 cm (a pigeon) = today's game size. "rel" squeezes the range (square
+  // root, limited to 0.55x-1.8x so a hummingbird is still visible and an albatross still fits); "true" is to scale
+  const realK = m => { const ws = m && m.wingspanCm; if (!ws || cfg.real === 'same') return 1;
+    return cfg.real === 'true' ? Math.max(.3, Math.min(3, ws / 60)) : Math.max(.55, Math.min(1.8, Math.sqrt(ws / 60))); };
   const saveCfg = () => ls.set('sim_cfg', cfg);
+  window.__simCfg = cfg;   // (for testing)
   window.__simWalk = 0.12;   // walking speed, km/s (flying is 0.35)
 
   // ---------- the fake server (ported from worker.js /hunt/*) ----------
@@ -196,7 +201,7 @@
       let d = Math.atan2(1, sd * .04) - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       const lean = sd < 0 ? (bk < 0 ? 1 - .4 * ab : 1 - .05 * ab) : (bk > 0 ? 1 - .4 * ab : 1 - .05 * ab);   // in a turn the wing it leans toward looks shorter
       return { th: -sweep * sd * (1 - fold) + d * fold, sA: 1 + (flapA * lean - 1) * (1 - fold), sB: 1 - .5 * fold }; }, fold);
-    const sw = swoop || 0, k = s * 0.8 * (1 - 0.2 * sw), Ws = 54 * k * cfg.size, f = Ws / (m.W * kG), side = GS * f;   // the drawn bird is 54 units wing tip to wing tip
+    const sw = swoop || 0, k = s * 0.8 * (1 - 0.2 * sw), Ws = 54 * k * cfg.size * realK(m), f = Ws / (m.W * kG), side = GS * f;   // the drawn bird is 54 units wing tip to wing tip
     sx2.globalCompositeOperation = 'copy'; sx2.drawImage(glc, 0, 0); sx2.globalCompositeOperation = 'source-in'; sx2.fillStyle = '#000'; sx2.fillRect(0, 0, GS, GS); sx2.globalCompositeOperation = 'source-over';
     const so = (8 - 7 * sw) * s * (1 + 0.12 * lift) * cfg.size;
     c.save(); c.globalAlpha = alpha * .3; c.translate(x + so * .4, y + so); c.rotate(a + Math.PI / 2); c.drawImage(sil, -side / 2, -side / 2, side, side); c.restore();
@@ -212,15 +217,14 @@
     let im = nestImgs.get(m.cat); if (!im) { im = new Image(); im.src = m.nest.src; nestImgs.set(m.cat, im); } if (!im.complete || !im.naturalWidth) return false;
     // the same size as the flying bird: its side picture is as long (bill to tail) as the flying bird is head to tail; the
     // nest grows to match (drawn again, bigger, over the game's own small one)
-    const kf = k / .8, w = 54 * .8 * kf * cfg.size * (m.bodyFrac || .5) * 1.2, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
+    const kf = k / .8, w = 54 * .8 * kf * cfg.size * realK(m) * (m.bodyFrac || .5) * 1.2, h = w * m.nest.h / m.nest.w, br = 1 + .018 * Math.sin(t * 1.6), faceR = Math.cos(a) > 0.05;
     const kn = Math.max(k, w * .5 / 16.2);   // the stick pile ends up a little wider than the bird
     if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; window.__simNestFront(x, y, kn); c.restore(); }
-    const base = y + 10.5 * kn;   // the belly sits down behind the nest's front rim
+    const base = y + 3.2 * kn;   // where the belly sits, a little below the nest's middle (down in the cup)
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.translate(x, base); if (faceR) c.scale(-1, 1); c.scale(1, br);
     c.drawImage(im, -w / 2, -h, w, h); c.restore();
     // the front of the nest over the bird's lower part (the nest picture again, clipped to its front half)
-    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; // only the front RIM (sticks in front of the hollow), so it covers the bottom of the bird like the edge of a real nest
-      c.beginPath(); c.rect(x - 40 * kn, y + 1 * kn, 80 * kn, 40 * kn); c.ellipse(x, y - 1 * kn, 10.5 * kn, 8.2 * kn, 0, 0, 7); c.clip('evenodd'); window.__simNestFront(x, y, kn); c.restore(); }
+    if (window.__simNestFront) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.beginPath(); c.rect(x - 40 * kn, y + 0.6 * kn, 80 * kn, 40 * kn); c.clip(); window.__simNestFront(x, y, kn); c.restore(); }
     return true; };
 
   // ---------- the Sim panel ----------
@@ -245,10 +249,10 @@ body.hunting .sim-nest{display:block}
     const upd = () => { const C = window.__simCtl; if (C) { const st = C.state(); const t = st.landed ? 'Fly' : 'Land'; if (lb.textContent !== t) lb.textContent = t; } };
     setInterval(upd, 250);
     const draw = () => {
-      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
+      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play.</p>';
       const g = p.querySelector('.sim-g');
-      for (const m of window.SIM_BIRDS) { const x = document.createElement('button'); x.className = m.cat === cfg.bird ? 'on' : ''; const im = document.createElement('img'); im.src = m.src; x.append(im, document.createTextNode(m.name)); x.onclick = () => { cfg.bird = m.cat; saveCfg(); draw(); }; g.appendChild(x); }
-      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']] };
+      for (const m of window.SIM_BIRDS) { const x = document.createElement('button'); x.className = m.cat === cfg.bird ? 'on' : ''; const im = document.createElement('img'); im.src = m.src; x.append(im, document.createTextNode(m.name + (m.wingspanCm ? ' · ' + Math.round(m.wingspanCm) + ' cm' : ''))); x.onclick = () => { cfg.bird = m.cat; saveCfg(); draw(); }; g.appendChild(x); }
+      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']] };
       for (const r of p.querySelectorAll('[data-k]')) { const k = r.dataset.k; for (const [label, v] of opts[k]) { const x = document.createElement('button'); x.textContent = label; x.className = cfg[k] === v ? 'on' : ''; x.onclick = () => { cfg[k] = v; saveCfg(); draw(); }; r.appendChild(x); } }
       p.querySelector('[data-reset]').onclick = () => window.__simReset();
     };

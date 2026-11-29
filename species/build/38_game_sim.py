@@ -22,10 +22,13 @@ tz = open("tz-homes.js").read(); tz = re.sub(r"^export const (\w+) =", r"window.
 # 3. the birds: whole top-down cut-out + shoulder/root points, wing tips, tail spread (same maths as the flight test page)
 RT_ALL = json.load(open("species/raw/gen_refs/wing_roots.json")); B = {b["cat"]: b for b in json.load(open("species/raw/gen_refs/birds.json"))}
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-"); names = {slug(k): v["name"] for k, v in B.items()}
+SPX = {}
+for r in json.load(open("species/out/species.json")): SPX[r["sci"].lower()] = r
 birds = []
 for c in CATS:
     RT = RT_ALL[c]; full = Image.open(f"species/raw/gen_refs/cut/{c}__top.png").convert("RGBA"); FW, FH = full.size
     A = np.asarray(full)[..., 3] > 40; ys, xs = np.nonzero(A); m = {"cat": c, "name": names.get(c, c), "W": FW, "H": FH}
+    sp = SPX.get(next(b["sci"] for k, b in B.items() if slug(k) == c).lower(), {}); m["wingspanCm"] = sp.get("wingspanCm"); m["massG"] = sp.get("mass")   # real size (species database)
     cxm = (xs.min() + xs.max()) / 2; ty = RT.get("tail_tip", {}).get("y", 1) * FH
     for sd, f, bk in ((-1, "left_front", "left_back"), (1, "right_front", "right_back")):
         fx, fy = RT[f]["x"] * FW, RT[f]["y"] * FH; bx_, by_ = RT[bk]["x"] * FW, RT[bk]["y"] * FH
