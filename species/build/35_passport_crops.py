@@ -29,15 +29,17 @@ for p in sorted(glob.glob(f"{SRC}/*__side.png")):
     q = pts[n]; ow, oh = Image.open(p).size; x0, y0, x1, y1 = CUT[n]["crop"]
     cut = Image.open(f"{SRC}/cut/{n}.png").convert("RGBA")
     xy = {k: ((q[k]["x"] * ow) - x0, (q[k]["y"] * oh) - y0) for k in P}
-    if q["facing"] == "right":   # every passport bird faces the same way (left, as generated)
-        cut = cut.transpose(Image.FLIP_LEFT_RIGHT); cw = cut.size[0]; xy = {k: (cw - v[0], v[1]) for k, v in xy.items()}
+    if q["facing"] == "right":   # 34_cutouts already flipped this side view to face left: mirror the points to match
+        cw = cut.size[0]; xy = {k: (cw - v[0], v[1]) for k, v in xy.items()}
     hh = max(abs(xy["throat"][1] - xy["crown"][1]), 8)   # head height
     if abs(xy["nape"][0] - xy["eye"][0]) > hh * 1.3:   # a nape marked far down the back (seen on puffin, loon...): put it a head-width behind the eye
         xy["nape"] = (xy["eye"][0] + hh * .9, xy["nape"][1])
-    fh = hh / .38; fw = fh * W / H
-    span = (xy["nape"][0] + hh * .35) - xy["bill_tip"][0]   # bill tip to just behind the head must fit across
-    if span * 1.08 > fw: fw = span * 1.08; fh = fw * H / W
-    left = xy["bill_tip"][0] - fw * .06; top = xy["crown"][1] - fh * .12
+    # user (2026-11-29): a little more zoomed out, the WHOLE head centred: bill tip on one side, back of the head on the other, eye in the middle
+    fh = hh / .30; fw = fh * W / H
+    hx0, hx1 = xy["bill_tip"][0], xy["nape"][0] + hh * .35   # the head from bill tip to just behind it
+    span = hx1 - hx0
+    if span * 1.3 > fw: fw = span * 1.3; fh = fw * H / W   # at least 15% of the frame either side
+    left = (hx0 + hx1) / 2 - fw / 2; top = xy["crown"][1] - fh * .16   # room above for crests / the coot's shield
     box = tuple(int(round(v)) for v in (left, top, left + fw, top + fh))
     frame = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0)); frame.paste(cut, (-box[0], -box[1]))
     frame.resize((W, H), Image.LANCZOS).save(f"{OUT}/{cat}.png", optimize=True)
