@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SH = json.load(open("species/out/shapes.json")); PT = json.load(open("species/out/shape_points.json"))
 BYK = {it["key"]: it for v in json.load(open("species/out/group_photos.json")).values() for it in v}
 FRONT = {"Owls"}; W, H = 360, 300
-NO_BILL_CUT = set()   # the bill lies along the front of the neck: cutting it off ate the neck
+NO_BILL_CUT = {"Pelicans"}   # the bill lies against the front of the neck: cutting it out ate the neck (the pouch is drawn on top anyway)   # the bill lies along the front of the neck: cutting it off ate the neck
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 A = lambda p: np.array([p["x"], p["y"]], float)
 
@@ -72,6 +72,33 @@ def smooth_belly(m, breast, belly=None):
 
 def soften(m, r=2.5):   # smooth the whole outline (no wobbly backs): blur the shape a little and cut at half
     return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(r))) > 127
+
+def hull_pts(pts):   # convex hull (monotone chain)
+    pts = sorted(set(map(tuple, pts)))
+    if len(pts) < 3: return pts
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); lo, up = [], []
+    for q in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0: lo.pop()
+        lo.append(q)
+    for q in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0: up.pop()
+        up.append(q)
+    return lo[:-1] + up[:-1]
+
+def torso_hull(m, back, breast, gx, gy):
+    # the TORSO (everything behind the line from the top of the back to the front of the breast) has no dents at all:
+    # it's filled out to its convex hull — straight lines and gentle curves. Head, neck and throat (in front of the line)
+    # keep their real shape, so a flamingo's S-neck or a heron's neck stay as they are.
+    d = breast - back; nrm = np.array([d[1], -d[0]])   # points to the tail side of the line
+    mid = (back + breast) / 2; cen = np.argwhere(m)[:, ::-1].mean(0)
+    if (cen - mid) @ nrm < 0: nrm = -nrm
+    behind = ((np.stack([gx, gy], -1) - back) @ nrm) > 0
+    ys, xs = np.nonzero(m & behind)
+    if len(xs) < 50: return m
+    edge = m & behind & ~np.asarray(Image.fromarray((m & behind).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))).astype(bool)
+    ey, ex = np.nonzero(edge); hp = hull_pts(np.stack([ex, ey], 1).tolist())
+    filled = poly_mask(hp) & behind
+    return m | filled
 
 DIRS = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]   # N NE E SE S SW W NW (clockwise)
 def trace(m):   # Moore-neighbour boundary trace -> ordered outline pixels
@@ -135,6 +162,7 @@ def side_group(g, prob, P):
     core = joined(core, eye)
     core = smooth_belly(core, A(P["breast"]) if "breast" in P else eye, belly)
     if "back" in P: core = smooth_belly(core[::-1], A(P["back"]) * [1, -1] + [0, H - 1])[::-1]   # same for the back, tail -> highest point of the back (upside down)
+    if "back" in P and "breast" in P: core = torso_hull(core, A(P["back"]), A(P["breast"]), gx, gy)
     # tail: from the rump (furthest body point toward the median tail tip) out to the tail tip
     ys, xs = np.nonzero(core); cen = np.array([xs.mean(), ys.mean()])
     tt = A(P["tail_tip"]) if "tail_tip" in P else None
