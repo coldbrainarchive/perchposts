@@ -1,0 +1,363 @@
+{
+ "_about": "user's shape picks per category from the two audit rounds (2026-11-29): which version each category uses (base = variety page, fixes = fixes round, plates = averaged from old plates), with notes",
+ "picks": {
+  "Stilts & avocets": {
+   "pick": "fixes",
+   "bird": "American Avocet"
+  },
+  "Crows & jays": {
+   "pick": "fixes",
+   "bird": "Blue Jay"
+  },
+  "Terns": {
+   "pick": "fixes",
+   "bird": "Arctic Tern"
+  },
+  "Auks & puffins": {
+   "pick": "fixes",
+   "bird": "Atlantic Puffin"
+  },
+  "Swallows": {
+   "pick": "base",
+   "bird": "Barn Swallow"
+  },
+  "Kingfishers": {
+   "pick": "base",
+   "bird": "Belted Kingfisher"
+  },
+  "Pelicans": {
+   "pick": "base",
+   "bird": "Brown Pelican"
+  },
+  "Loons": {
+   "pick": "plates",
+   "bird": "Common Loon"
+  },
+  "Swifts": {
+   "pick": "plates",
+   "bird": "Common Swift"
+  },
+  "Cormorants & anhingas": {
+   "pick": "plates",
+   "bird": "Double-crested Cormorant"
+  },
+  "Nightjars & frogmouths": {
+   "pick": "base",
+   "bird": "Eurasian Nightjar"
+  },
+  "Hornbills": {
+   "pick": "base",
+   "bird": "Great Hornbill"
+  },
+  "Owls": {
+   "pick": "fixes",
+   "bird": "Great Horned Owl"
+  },
+  "Ground cuckoos & coucals": {
+   "pick": "fixes",
+   "bird": "Greater Roadrunner"
+  },
+  "Gulls": {
+   "pick": "base",
+   "bird": "Herring Gull"
+  },
+  "Peafowl": {
+   "pick": "base",
+   "bird": "Indian Peafowl"
+  },
+  "Frigatebirds": {
+   "pick": "base",
+   "bird": "Magnificent Frigatebird"
+  },
+  "Tanagers & cardinals": {
+   "pick": "fixes",
+   "bird": "Northern Cardinal"
+  },
+  "Woodpeckers": {
+   "pick": "base",
+   "bird": "Pileated Woodpecker"
+  },
+  "Pheasants & junglefowl": {
+   "pick": "fixes",
+   "bird": "Ring-necked Pheasant"
+  },
+  "Pigeons & doves": {
+   "pick": "base",
+   "bird": "Rock Pigeon"
+  },
+  "Ibises & spoonbills": {
+   "pick": "base",
+   "bird": "Scarlet Ibis"
+  },
+  "Storks": {
+   "pick": "base",
+   "bird": "Shoebill"
+  },
+  "Albatrosses & petrels": {
+   "pick": "base",
+   "bird": "Snowy Albatross"
+  },
+  "Cassowaries & emu": {
+   "pick": "fixes",
+   "bird": "Southern Cassowary"
+  },
+  "Turkeys": {
+   "pick": "base",
+   "bird": "Wild Turkey"
+  },
+  "Hummingbirds": {
+   "pick": "fixes",
+   "bird": "Allen's Hummingbird"
+  },
+  "Flamingos": {
+   "pick": "fixes",
+   "bird": "American Flamingo"
+  },
+  "Thrushes & chats": {
+   "pick": "fixes",
+   "bird": "American Robin"
+  },
+  "Megapodes": {
+   "pick": "base",
+   "bird": "Australian Brushturkey"
+  },
+  "Tits & chickadees": {
+   "pick": "base",
+   "bird": "Black-capped Chickadee"
+  },
+  "Boobies & gannets": {
+   "pick": "fixes",
+   "bird": "Brown Booby"
+  },
+  "Falcons": {
+   "pick": "fixes",
+   "bird": "Brown Falcon"
+  },
+  "Partridges & quail": {
+   "pick": "base",
+   "bird": "California Quail"
+  },
+  "Wrens": {
+   "pick": "fixes",
+   "bird": "Carolina Wren",
+   "note": "weird lump on the back before the tail"
+  },
+  "Waxwings": {
+   "pick": "fixes",
+   "bird": "Cedar Waxwing",
+   "note": "both look too big; rump not streamlined"
+  },
+  "Pittas & antpittas": {
+   "pick": "base",
+   "bird": "Chestnut-crowned Antpitta"
+  },
+  "Hawks & eagles": {
+   "pick": "base",
+   "bird": "Common Buzzard"
+  },
+  "Cuckoos": {
+   "pick": "base",
+   "bird": "Common Cuckoo"
+  },
+  "Hoopoes": {
+   "pick": "base",
+   "bird": "Common Hoopoe"
+  },
+  "Ostriches & rheas": {
+   "pick": "fixes",
+   "bird": "Common Ostrich"
+  },
+  "Barbets": {
+   "pick": "base",
+   "bird": "Coppersmith Barbet"
+  },
+  "Caracaras": {
+   "pick": "base",
+   "bird": "Crested Caracara",
+   "note": "base body, but the fixes-round bill is better"
+  },
+  "Tyrant flycatchers": {
+   "pick": "fixes",
+   "bird": "Eastern Phoebe"
+  },
+  "Rails & coots": {
+   "pick": "base",
+   "bird": "Eurasian Coot"
+  },
+  "Bee-eaters": {
+   "pick": "base",
+   "bird": "European Bee-eater"
+  },
+  "Starlings": {
+   "pick": "base",
+   "bird": "European Starling"
+  },
+  "Cockatoos": {
+   "pick": "base",
+   "bird": "Galah",
+   "note": "needs legs"
+  },
+  "Turacos": {
+   "pick": "fixes",
+   "bird": "Gray Go-away-bird"
+  },
+  "Geese": {
+   "pick": "base",
+   "bird": "Graylag Goose"
+  },
+  "Herons & egrets": {
+   "pick": "base",
+   "bird": "Great Blue Heron",
+   "note": "both bad: no long neck, legs not attached"
+  },
+  "Ducks": {
+   "pick": "base",
+   "bird": "Green-winged Teal"
+  },
+  "Guineafowl": {
+   "pick": "base",
+   "bird": "Helmeted Guineafowl"
+  },
+  "Sparrows & finches": {
+   "pick": "fixes",
+   "bird": "House Sparrow"
+  },
+  "Rollers & motmots": {
+   "pick": "fixes",
+   "bird": "Indian Roller"
+  },
+  "Toucans": {
+   "pick": "base",
+   "bird": "Keel-billed Toucan"
+  },
+  "Plovers": {
+   "pick": "fixes",
+   "bird": "Killdeer"
+  },
+  "Penguins": {
+   "pick": "base",
+   "bird": "King Penguin",
+   "note": "needs to be bigger; no stick legs/feet like other birds"
+  },
+  "Bustards": {
+   "pick": "base",
+   "bird": "Little Bustard"
+  },
+  "Tinamous": {
+   "pick": "base",
+   "bird": "Little Tinamou"
+  },
+  "Fantails, monarchs & drongos": {
+   "pick": "base",
+   "bird": "Magpie-lark"
+  },
+  "Swans": {
+   "pick": "base",
+   "bird": "Mute Swan"
+  },
+  "Honeyeaters & sunbirds": {
+   "pick": "base",
+   "bird": "Noisy Miner"
+  },
+  "Grebes": {
+   "pick": "fixes",
+   "bird": "Pied-billed Grebe"
+  },
+  "Sandgrouse": {
+   "pick": "fixes",
+   "bird": "Pin-tailed Sandgrouse"
+  },
+  "Ground-rollers": {
+   "pick": "base",
+   "bird": "Pitta-like Ground-Roller"
+  },
+  "Guans & curassows": {
+   "pick": "fixes",
+   "bird": "Plain Chachalaca"
+  },
+  "Shrikes & cuckooshrikes": {
+   "pick": "fixes",
+   "bird": "Red-backed Shrike"
+  },
+  "Treecreepers & nuthatches": {
+   "pick": "base",
+   "bird": "Red-breasted Nuthatch"
+  },
+  "Bulbuls & babblers": {
+   "pick": "base",
+   "bird": "Red-vented Bulbul"
+  },
+  "Blackbirds & orioles": {
+   "pick": "fixes",
+   "bird": "Red-winged Blackbird"
+  },
+  "Parrots": {
+   "pick": "fixes",
+   "bird": "Rose-ringed Parakeet"
+  },
+  "Grouse": {
+   "pick": "base",
+   "bird": "Ruffed Grouse"
+  },
+  "Antbirds & ovenbirds": {
+   "pick": "base",
+   "bird": "Rufous Hornero"
+  },
+  "Puffbirds & jacamars": {
+   "pick": "fixes",
+   "bird": "Rufous-tailed Jacamar",
+   "note": "lumps at the top of the tail need smoothing"
+  },
+  "Cranes": {
+   "pick": "base",
+   "bird": "Sandhill Crane",
+   "note": "head bad on both, bill too low"
+  },
+  "Birds-of-paradise & bowerbirds": {
+   "pick": "base",
+   "bird": "Satin Bowerbird"
+  },
+  "Seriemas & secretarybird": {
+   "pick": "fixes",
+   "bird": "Secretarybird"
+  },
+  "Kiwis": {
+   "pick": "fixes",
+   "bird": "Southern Brown Kiwi"
+  },
+  "Mousebirds": {
+   "pick": "fixes",
+   "bird": "Speckled Mousebird"
+  },
+  "Sandpipers": {
+   "pick": "base",
+   "bird": "Spotted Sandpiper"
+  },
+  "Lyrebirds": {
+   "pick": "neither",
+   "bird": "Superb Lyrebird",
+   "note": "neither: should be a plumed body with a big tail"
+  },
+  "Trogons": {
+   "pick": "fixes",
+   "bird": "Surucua Trogon"
+  },
+  "Vultures": {
+   "pick": "base",
+   "bird": "Turkey Vulture"
+  },
+  "Larks, pipits & wagtails": {
+   "pick": "base",
+   "bird": "White Wagtail",
+   "note": "fixes-round tail feathers better, just needs a rounder rump before them"
+  },
+  "Manakins, cotingas & broadbills": {
+   "pick": "base",
+   "bird": "White-collared Manakin"
+  },
+  "Warblers": {
+   "pick": "fixes",
+   "bird": "Yellow-rumped Warbler"
+  }
+ }
+}
