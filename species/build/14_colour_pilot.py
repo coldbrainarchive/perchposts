@@ -43,15 +43,19 @@ Use the photo to see this species' real plumage, but if the pose, light, shadow,
 part (for example a turkey displaying head-on, a bird in deep shade, a back-lit bird), give that part's colour as the species
 normally looks. Clean, clear colours like a field-guide painting, never muddy or grey from shadow. The measured colours are a
 guide to the overall palette only.
+Keep it simple and iconic: the few colours people picture for this species, strong and clean. Neighbouring parts that look
+about the same get the SAME hex (do not invent slight shade differences between crown, face, neck and back).
 
 Markings: list only clear, distinctive markings from this list, each with its colour: stripe (eye stripe), mask (dark face mask),
 chinstrap, cheek (cheek patch), ear (ear patch), brow (eyebrow stripe), bib (throat bib), ring (neck ring/collar), gorget
 (iridescent throat), crest, speculum (coloured wing patch, ducks), wingbar, barring (fine bars), streaks, scallop (scaled pattern),
-checker, rumpband, primaries (dark wing tips), blackflight (black flight feathers), eyeskin (bare skin round the eye), beaktip
+checker, rumpband, primaries (dark wing tips), blackflight (black flight feathers), eyeskin (a LARGE patch of bare coloured face skin, like a turkey, vulture,
+cassowary or ibis face; never a thin eye ring or eyelid), beaktip
 (different-coloured bill tip), lowerbill (different-coloured lower bill), vent (coloured undertail), gullspot (red bill spot),
 hackles (shaggy neck feathers), disk (owl facial disk), plumes (long display plumes). Only list a marking a field guide would point out for this
 species; a colour boundary is not a marking. "ring" means a distinct contrasting collar (like a male Mallard's white neck ring),
-never just where two colours meet. Fewer is better than wrong.
+never just where two colours meet. Thin eye rings, eyelids and tiny spots are too small for the drawing: leave them
+out. Fewer is better than wrong.
 
 photo_sex: which sex the photo shows, from plumage and the photo's caption/file name. sexes_alike: do adult males and females of
 this species look alike (alike), clearly differently coloured or patterned (different), or you can't tell (unclear). Base it on
