@@ -31,7 +31,7 @@ RULES = {   # learned from the user's reviews (2026-11-29): applied to every ima
          "not tilted, symmetrical left and right. Match the pose and camera angle of the last image (an approved example), but NOT its wing shape: the wings must have this species' own true shape, length and width (e.g. short broad rounded wings, long narrow pointed wings) as in the first image.",
   "side": " A calm, natural resting pose: no display (no inflated throat pouch, no fanned display tail, no raised crest unless the species "
           "always shows it)."}
-POSE_EX = {"top": "species/raw/gen_refs/gulls__top.png"}   # approved top-down example sent along as the pose to copy
+POSE_EX = {"top": os.environ.get("POSE_TOP", "species/raw/gen_refs/gulls__top.png")}   # POSE_TOP: use another approved top view as the example (e.g. the plain version of the same bird)   # approved top-down example sent along as the pose to copy
 BACK = (" It must be seen from ABOVE: the camera looks down on the bird's back, so the back, rump and upper wing surfaces face the viewer. "
         "The belly, the underside of the wings and the legs and feet must NOT be visible (legs tucked away out of sight).")
 def part(path):
