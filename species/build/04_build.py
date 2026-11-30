@@ -110,7 +110,7 @@ for r in recs:
 LIFE_K = {"Terrestrial": 1.6, "Generalist": 1.0, "Insessorial": .75, "Aquatic": .7, "Aerial": .4}
 LIFE_CAP = {"Terrestrial": 70, "Generalist": 20, "Insessorial": 12, "Aquatic": 10, "Aerial": 3}
 WADERS = ("Pelecaniformes", "Ciconiiformes", "Phoenicopteriformes", "Gruiformes")
-KNOWN_RUN = {"Struthio": 70, "Casuarius": 50, "Dromaius": 50, "Rhea": 60}
+KNOWN_RUN = {"Struthio": 70, "Casuarius": 50, "Dromaius": 50, "Rhea": 60, "Sagittarius": 25}   # secretarybird: long legs, but strides and stamps rather than sprints
 for r in recs:
     g = r["sci"].split()[0]
     if g in KNOWN_RUN: r["walkKmh"] = KNOWN_RUN[g]; continue
