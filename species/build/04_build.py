@@ -72,7 +72,7 @@ for t in tax:
          "familyName": t["FAMILY_COM_NAME"], "group": GROUPS.get(t["ORDER"], t["ORDER"]), "traitsFrom": "measured" if a else None}
     if a:
         r.update(mass=num(a["Mass"]), wingLen=num(a["Wing.Length"]), hwi=num(a["Hand-Wing.Index"]), habitat=a["Habitat"],
-                 migration=int(a["Migration"]) if a["Migration"] else None, diet=a["Trophic.Niche"], lifestyle=a["Primary.Lifestyle"])
+                 migration=int(a["Migration"]) if a["Migration"] else None, diet=a["Trophic.Niche"], lifestyle=a["Primary.Lifestyle"], tarsus=num(a["Tarsus.Length"]))
         genus_traits[sci.split()[0]].append(r)
     rng = [num(av1[b]["Range.Size"]) for b in bls if b in av1 and num(av1[b]["Range.Size"])]
     r["rangeKm2"] = sum(rng) if rng else None
@@ -89,7 +89,7 @@ for r in recs:
     g = genus_traits.get(r["sci"].split()[0])
     if not g: continue
     r["traitsFrom"] = "genus estimate"
-    for k in ("mass", "wingLen", "hwi"):
+    for k in ("mass", "wingLen", "hwi", "tarsus"):
         vals = [x[k] for x in g if x.get(k)]; r[k] = round(statistics.mean(vals), 2) if vals else None
     for k in ("habitat", "migration", "diet", "lifestyle"):
         vals = [x[k] for x in g if x.get(k) is not None]; r[k] = collections.Counter(vals).most_common(1)[0][0] if vals else None
@@ -104,6 +104,21 @@ for r in recs:
         r["speed"] = scale(math.log(r["kmh"]), math.log(19), math.log(75))
         st = r["hwi"] * (1, 1.5, 2.2)[(r["migration"] or 1) - 1] * r["mass"] ** .08
         r["staminaRaw"] = round(st, 1); r["stamina"] = scale(math.log(st), math.log(11), math.log(260))
+# walking / running speed (km/h; no measured data for most birds): grows with leg (tarsus) length^0.75, x lifestyle (ground
+# birds run, swifts and swallows barely walk), capped by lifestyle; long-legged waders wade rather than sprint; the big
+# runners get their measured top speeds. Anchor: a 30 mm tarsus ~ 9 km/h. (Tuned with the user on the sign-up mock-up, 2026-11-30.)
+LIFE_K = {"Terrestrial": 1.6, "Generalist": 1.0, "Insessorial": .75, "Aquatic": .7, "Aerial": .4}
+LIFE_CAP = {"Terrestrial": 70, "Generalist": 20, "Insessorial": 12, "Aquatic": 10, "Aerial": 3}
+WADERS = ("Pelecaniformes", "Ciconiiformes", "Phoenicopteriformes", "Gruiformes")
+KNOWN_RUN = {"Struthio": 70, "Casuarius": 50, "Dromaius": 50, "Rhea": 60}
+for r in recs:
+    g = r["sci"].split()[0]
+    if g in KNOWN_RUN: r["walkKmh"] = KNOWN_RUN[g]; continue
+    if not r.get("tarsus"): r["walkKmh"] = None; continue
+    life = r.get("lifestyle"); v = 9 * (r["tarsus"] / 30) ** .75 * LIFE_K.get(life, 1)
+    v = min(v, LIFE_CAP.get(life, 20))
+    if r["order"] in WADERS: v = min(v, 15)
+    r["walkKmh"] = round(v, 1)
 for r in recs:
     r["swims"] = r.get("lifestyle") == "Aquatic" or r["order"] in ("Sphenisciformes", "Anseriformes", "Gaviiformes", "Podicipediformes")
     if r["flightless"]: r["speed"] = r["stamina"] = None   # they run or swim instead (game mechanics later)
@@ -134,6 +149,6 @@ for r in recs:
 os.makedirs("species/out", exist_ok=True)
 json.dump(recs, open("species/out/species.json", "w"))
 have = lambda f: sum(1 for r in recs if r.get(f))
-print(len(recs), "species | traits:", have("traitsFrom"), "| wingspan:", have("wingspanCm"), "| IUCN:", have("iucn"),
+print(len(recs), "species | traits:", have("traitsFrom"), "| wingspan:", have("wingspanCm"), "| IUCN:", have("iucn"), "| walk speed:", have("walkKmh"),
       "| photos:", sum(1 for r in recs if r["photos"]["any"]), "| countries:", have("countries"))
 print(collections.Counter(r["traitsFrom"] for r in recs), collections.Counter(r["rarity"] for r in recs))
