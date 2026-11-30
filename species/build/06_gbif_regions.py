@@ -8,6 +8,7 @@
 import json, os, time, urllib.request, urllib.parse, urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 OUT = "species/raw/gbif_regions.json"
+THREADS = int(os.environ.get("THREADS", "1")); PAUSE = float(os.environ.get("PAUSE", "1.5"))   # GBIF throttled 2 threads x 0.3 s after ~1,700 species (2026-11-30)
 UA = "PerchPostsSpeciesBuild/1.0 (https://perchposts.com; bird species database, one request at a time)"
 SEASONS = {"DJF": [12, 1, 2], "MAM": [3, 4, 5], "JJA": [6, 7, 8], "SON": [9, 10, 11]}
 done = json.load(open(OUT)) if os.path.exists(OUT) else {}
@@ -17,9 +18,9 @@ def get(p):
     while tries < 6:
         try:
             req = urllib.request.Request("https://api.gbif.org/v1/occurrence/search?" + urllib.parse.urlencode(p, doseq=True), headers={"User-Agent": UA})
-            j = json.load(urllib.request.urlopen(req, timeout=90)); time.sleep(0.3); return j
+            j = json.load(urllib.request.urlopen(req, timeout=90)); time.sleep(PAUSE); return j
         except urllib.error.HTTPError as e:
-            if e.code == 429: time.sleep(float(e.headers.get("Retry-After") or 3) + .5); continue
+            if e.code == 429: time.sleep(max(float(e.headers.get("Retry-After") or 3), 30)); continue   # throttled: back right off (at least 30 s)
             tries += 1; time.sleep(4 * tries)
         except Exception:
             tries += 1; time.sleep(4 * tries)
@@ -60,7 +61,7 @@ todo = [r for r in S if r["sci"] not in done]
 todo.sort(key=lambda r: 0 if str(r.get("migration")) in ("2", "3") else 1)
 print(len(todo), "species to fetch", flush=True)
 n = 0
-with ThreadPoolExecutor(2) as ex:
+with ThreadPoolExecutor(THREADS) as ex:
     for fut in as_completed([ex.submit(fetch, t) for t in todo]):
         sci, res = fut.result()
         if res is not None: done[sci] = res
