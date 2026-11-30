@@ -9,7 +9,7 @@
   const b64u = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   window.SIM_TOKEN = 'sim.' + b64u(JSON.stringify({ username: 'sim-bird' })) + '.sim';
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel', speed: 'real', zoom: 1.5 }, ls.get('sim_cfg', {}));
+  const cfg = Object.assign({ bird: (window.SIM_BIRDS[0] || {}).cat, size: 1.25, worms: 'often', real: 'rel', speed: 'real', zoom: 1.5, fold: 'under' }, ls.get('sim_cfg', {}));
   // real sizes from the species database (wingspan): 60 cm (a pigeon) = today's game size. "rel" squeezes the range (square
   // root, limited to 0.55x-1.8x so a hummingbird is still visible and an albatross still fits); "true" is to scale
   const realK = m => { const ws = m && m.wingspanCm; if (!ws || cfg.real === 'same') return 1;
@@ -175,7 +175,8 @@
         if (w > wt[v] || f2 > wf[v]) { wt[v] = Math.max(wt[v], w); wf[v] = Math.max(wf[v], f2); side[v] = g.sd; } } }
     const tris = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; tris.push([a, b, c], [b, d, c]); }
     const sc = t => wt[t[0]] + wt[t[1]] + wt[t[2]] + wf[t[0]] + wf[t[1]] + wf[t[2]]; tris.sort((p, q) => sc(p) - sc(q));
-    return { tex, pos, uv, wt, wf, side, wings, idx: new Uint16Array(tris.flat()), out: new Float32Array(n * 2), alpha: new Float32Array(n), n };
+    // two drawing orders: wings over the back (body first) or wings under the body (wings first, body drawn over them)
+    return { tex, pos, uv, wt, wf, side, wings, idx: new Uint16Array(tris.flat()), idxUnder: new Uint16Array(tris.slice().reverse().flat()), out: new Float32Array(n * 2), alpha: new Float32Array(n), n };
   }
   function drawMesh(M, ox, oy, k, P, fold) {
     const pr = { '-1': P(-1), '1': P(1) }, g = { '-1': M.wings[0], '1': M.wings[1] };
@@ -190,7 +191,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, pBuf); gl.bufferData(gl.ARRAY_BUFFER, M.out, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, aBuf); gl.bufferData(gl.ARRAY_BUFFER, M.alpha, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(aAl, 1, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.bufferData(gl.ARRAY_BUFFER, M.uv, gl.STATIC_DRAW); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.idx, gl.STATIC_DRAW); gl.drawElements(gl.TRIANGLES, M.idx.length, gl.UNSIGNED_SHORT, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuf); const I = cfg.fold === 'under' ? M.idxUnder : M.idx; gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
   }
   const meshes = new Map();
   const birdNow = () => { const m = window.SIM_BIRDS.find(b => b.cat === cfg.bird) || window.SIM_BIRDS[0]; if (!m || !gl) return null;
@@ -262,10 +263,10 @@ body.hunting .sim-nest{display:block}
     const upd = () => { const C = window.__simCtl; if (C) { const st = C.state(); const t = st.landed ? 'Fly' : 'Land'; if (lb.textContent !== t) lb.textContent = t; } };
     setInterval(upd, 250);
     const draw = () => {
-      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Speeds</h4><div class="sim-r" data-k="speed"></div><h4>Game zoom</h4><div class="sim-r" data-k="zoom"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play. Worms can only be caught on the ground: Land, then walk to them.</p>';
+      p.innerHTML = '<h4>Bird</h4><div class="sim-g"></div><h4>Size</h4><div class="sim-r" data-k="size"></div><h4>Real sizes</h4><div class="sim-r" data-k="real"></div><h4>Speeds</h4><div class="sim-r" data-k="speed"></div><h4>Game zoom</h4><div class="sim-r" data-k="zoom"></div><h4>Folded wings</h4><div class="sim-r" data-k="fold"></div><h4>Worms</h4><div class="sim-r" data-k="worms"></div><div class="sim-r"><button data-reset>Reset bird to home</button></div><p class="note">Test copy of the game: the server is pretend (nothing saved to Perch Posts). Your bird starts over your home city; zoom in and tap it to play. Worms can only be caught on the ground: Land, then walk to them.</p>';
       const g = p.querySelector('.sim-g');
       for (const m of window.SIM_BIRDS) { const x = document.createElement('button'); x.className = m.cat === cfg.bird ? 'on' : ''; const im = document.createElement('img'); im.src = m.src; x.append(im, document.createTextNode(m.name + (m.wingspanCm ? ' · ' + Math.round(m.wingspanCm) + ' cm' : '') + (m.kmh ? ' · fly ' + m.kmh + ' km/h' : '') + (m.landKmh ? ' · walk ' + m.landKmh : ''))); x.onclick = () => { cfg.bird = m.cat; saveCfg(); draw(); }; g.appendChild(x); }
-      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']], speed: [['Same', 'same'], ['Real', 'real']], zoom: [['Now (1x)', 1], ['1.5x closer', 1.5], ['2x closer', 2]] };
+      const opts = { size: [['Game size', 1.25], ['Bigger', 1.6], ['Big', 2]], worms: [['Often (20 s)', 'often'], ['Live rate', 'live']], real: [['Same', 'same'], ['Relative', 'rel'], ['True', 'true']], speed: [['Same', 'same'], ['Real', 'real']], zoom: [['Now (1x)', 1], ['1.5x closer', 1.5], ['2x closer', 2]], fold: [['Over back', 'over'], ['Under body', 'under']] };
       for (const r of p.querySelectorAll('[data-k]')) { const k = r.dataset.k; for (const [label, v] of opts[k]) { const x = document.createElement('button'); x.textContent = label; x.className = cfg[k] === v ? 'on' : ''; x.onclick = () => { cfg[k] = v; saveCfg(); if (k === 'zoom') { location.href = '/globe/?go=me'; return; } draw(); }; r.appendChild(x); } }
       p.querySelector('[data-reset]').onclick = () => window.__simReset();
     };
